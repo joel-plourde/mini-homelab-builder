@@ -19,12 +19,21 @@ for(const [width,height] of [[1440,900],[1920,1080],[390,844],[360,800]]){
  assert.equal(await page.locator('.section-icon').count(),9);assert.equal(await page.locator('.finish-visual svg').count(),3);
  if(width>950){let catalog=await page.locator('.component-column').boundingBox(),preview=await page.locator('.preview-column').boundingBox();assert.ok(preview.x<catalog.x);assert.ok(Math.abs(catalog.y-preview.y)<3);assert.equal(await page.locator('.component-column .relation').count(),3)}
  const layout=await page.evaluate(()=>{let n=document.querySelector('.network-wide').getBoundingClientRect(),d=document.querySelector('.decision-wide').getBoundingClientRect(),w=document.querySelector('.workspace').getBoundingClientRect();return {overflow:document.documentElement.scrollWidth>innerWidth+1,network:n.top,records:d.top,networkBottom:n.bottom,networkWidth:n.width,workspaceWidth:w.width,last:document.querySelector('.workspace').lastElementChild.classList.contains('decision-wide')}});
- assert.equal(layout.overflow,false,'Horizontal page overflow at '+width);assert.ok(layout.records>=layout.networkBottom,'Records must follow topology');assert.ok(Math.abs(layout.networkWidth-layout.workspaceWidth)<3,'Full width topology');assert.ok(layout.last,'Records must be final workspace section');
+ if(layout.overflow){console.error('Overflow elements:',await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(el=>el instanceof HTMLElement&&el.getBoundingClientRect().right>innerWidth+1&&getComputedStyle(el).position!=='fixed'&&!el.closest('.scroll,.parts-scroll,.stage')).slice(0,20).map(el=>({tag:el.tagName,cls:el.className,id:el.id,right:Math.round(el.getBoundingClientRect().right),width:Math.round(el.getBoundingClientRect().width)}))));await page.screenshot({path:'test-results/overflow-'+width+'.png',fullPage:true})}assert.equal(layout.overflow,false,'Horizontal page overflow at '+width);assert.ok(layout.records>=layout.networkBottom,'Records must follow topology');assert.ok(Math.abs(layout.networkWidth-layout.workspaceWidth)<3,'Full width topology');assert.ok(layout.last,'Records must be final workspace section');
  await page.getByRole('button',{name:'Open',exact:true}).click();assert.equal(await page.locator('.adr').count(),8);
  await page.getByRole('searchbox',{name:'Search decisions'}).fill('ECC');assert.equal(await page.locator('.adr').count(),1);assert.equal(await page.locator('.adr-group').count(),1);assert.equal(await page.locator('.adr-group').getAttribute('data-category'),'Storage');
  await page.getByRole('searchbox',{name:'Search decisions'}).fill('');await page.getByRole('button',{name:'All',exact:true}).click();assert.equal(await page.locator('.adr').count(),30);
  await page.locator('[data-view="rear"]').click();assert.match(await page.locator('#stage').innerHTML(),/REAR/);
- await page.locator('[data-view="front"]').click();await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.equal(await page.locator('[data-finish="silver"]').getAttribute('aria-pressed'),'true');await page.locator('[data-finish="black"]').click();
+ await page.locator('[data-view="front"]').click();
+ if(await page.locator('#stage .mount-hit[data-drag="patch-0"]').count()&&await page.locator('#stage [data-drag="router-0"]').count()&&!(await page.locator('#rack-controls').count())){
+   const order=()=>page.locator('#stage .mount-hit').evaluateAll(els=>els.map(e=>e.dataset.drag));
+   const before=await order(),source=page.locator('#stage [data-drag="patch-0"]'),target=page.locator('#stage [data-drag="router-0"]');
+   await source.scrollIntoViewIfNeeded();const a=await source.boundingBox(),b=await target.boundingBox();
+   await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:12});await page.mouse.up();
+   assert.notDeepEqual(await order(),before,'Direct rack drag changes the order');
+   await page.locator('#stage [data-drag="patch-0"]').focus();await page.keyboard.press('ArrowDown');assert.deepEqual(await order(),before,'Keyboard reordering restores the order');
+ }
+await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.equal(await page.locator('[data-finish="silver"]').getAttribute('aria-pressed'),'true');await page.locator('[data-finish="black"]').click();
  await page.screenshot({path:'test-results/studio-'+width+'.png',fullPage:true});
  page.on('dialog',d=>d.accept());await page.locator('[data-phase="1"]').click();assert.match(await page.locator('#topology').innerText(),/Virtual lab/);
  assert.deepEqual(errors,[],'Browser errors at '+width);await page.close();

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Keep the MiniPCBuilder interaction pattern: broad left rack visualization, appearance and topology, right Components & BOM and linked notes, estimate and power, full-width grouped ADRs at the bottom, neutral hardware, muted section-specific colors, dotted visual relationships, Appearance before topology, compatibility review below components. Never theme hardware artwork. Preserve responsive usability and version-1 JSON imports.
+Keep the MiniPCBuilder interaction pattern: broad left rack visualization, external infrastructure bench, platform stack, appearance and topology, right Components & BOM and linked notes, estimate and power, full-width grouped ADRs at the bottom, neutral hardware, muted section-specific colors, dotted visual relationships, Appearance before topology, compatibility review below components. Never theme hardware artwork. Preserve responsive usability and version-1 JSON imports.
 
 Use Canadian exact-SKU observations only; no fictional prices, no US conversion as a retail quote. Preserve date and retailer; consolidate per SKU/retailer/day. Clearly label estimates and missing data.
 

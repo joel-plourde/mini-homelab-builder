@@ -29,3 +29,5 @@ test('WAN scenarios change gateway and speeds without changing the BOM',()=>{let
 test('POC uses detailed Mac Studio artwork without a rack',()=>{let a=fixture();a.preset(1);assert.match(a.el('stage').innerHTML,/poc-canvas/);assert.match(a.el('stage').innerHTML,/FRONT I\/O/);assert.match(a.el('racktitle').textContent,/Mac Studio/);assert.equal(a.used(),0)});
 
 test('Kubernetes identity reflects phase and compute',()=>{let a=fixture();a.preset(3);assert.match(a.el('cluster-description').textContent,/High-availability/);a.preset(1);assert.match(a.el('cluster-description').textContent,/Virtual proof of concept/);a.preset(2);assert.match(a.el('cluster-description').textContent,/Physical lab/);assert.match(html,/class="navtag k8s-brand"/)});
+
+test('BOM describes both distinct parts and unit counts',()=>{let a=fixture();a.preset(3);assert.match(a.el('bom-list-count').textContent,/component types · \d+ units/);assert.match(html,/aria-label="Scrollable hardware components"/)});

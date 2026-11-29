@@ -4,11 +4,11 @@ Independent 10-inch rack planning studio. Hardware, rack allocation, Canadian es
 
 ## Run
 
-Serve the repository root with `python3 -m http.server 8080` or enable GitHub Pages from `main` / root. No build step or dependencies.
+Serve the repository root with `python3 -m http.server 8080` or enable GitHub Pages with GitHub Actions. No application build dependencies; CI runs model and Chromium regression tests.
 
 ## Save and share
 
-Save creates a database record and separate read-only share and private edit links. The local browser remembers edit links. Keep them private. Anyone holding a share link can read that build; do not store sensitive information. Theme administration requires a separate private link.
+Only the private owner URL can create a saved build or administer the theme. A build-specific private edit URL can update that build. Public visitors can experiment locally and export, but cannot save to Supabase. Every saved build starts at v1; successful updates increment its revision independently of the hardware phase. Keep owner and edit links private. Share URLs are unlisted, read-only database access, not authentication.
 
 ## Data
 

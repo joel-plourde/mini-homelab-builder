@@ -28,4 +28,4 @@ Platform icons: [Kubernetes](https://raw.githubusercontent.com/cncf/artwork/main
 
 Expanded platform stack is based on the [organization profile](https://github.com/joel-homelab) and [platform reference](https://github.com/joel-homelab/platform). Additional artwork sources are recorded in `assets/platform-icons.json`.
 
-Additional artwork references: [Vidéotron wordmark](https://commons.wikimedia.org/wiki/File:Videotron_2017_logo.png) (Vidéotron, via Wikimedia Commons), [Mac Studio technical specifications](https://www.apple.com/ca/mac-studio/specs/). Platform tooling provenance: [Joel Homelab platform roadmap](https://github.com/joel-homelab/platform).
+The Internet Edge uses the [Vidéotron website wordmark](https://www.videotron.com/en). Additional artwork references: [Vidéotron wordmark](https://commons.wikimedia.org/wiki/File:Videotron_2017_logo.png) (Vidéotron, via Wikimedia Commons), [Mac Studio technical specifications](https://www.apple.com/ca/mac-studio/specs/). Platform tooling provenance: [Joel Homelab platform roadmap](https://github.com/joel-homelab/platform).

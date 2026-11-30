@@ -15,7 +15,7 @@ for(const [width,height] of [[1440,900],[1920,1080],[390,844],[360,800]]){
  await page.route('**/functions/v1/minihomelab-api',route=>{if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type,apikey','Access-Control-Allow-Methods':'POST,OPTIONS'}});let action=route.request().postDataJSON().action;return route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(action==='theme'?{colors:{}}:[])})});
  await page.goto(url);await page.locator('#stage svg').waitFor();await page.locator('.topo-node').first().waitFor();
  assert.equal(await page.locator('.port-cell.assigned').count(),10);
- assert.equal(await page.locator('.bench-device').count(),3);assert.equal(await page.locator('.platform-badge').count(),35);assert.equal(await page.locator('.platform-quadrants .platform-group').count(),4);assert.deepEqual(await page.locator('.platform-quadrants .platform-group').evaluateAll(gs=>gs.map(g=>g.querySelectorAll('a.platform-badge').length)),[6,6,6,6]);assert.equal(await page.locator('.platform-extras .platform-badge').count(),11);assert.equal(await page.locator('.ai-stack .platform-badge').count(),5);assert.equal(await page.locator('.platform-mini:not(.ai-stack) .platform-badge').count(),6);assert.match(await page.locator('.ai-stack').innerText(),/preferred \/ evaluation/);assert.equal(await page.locator('.ai-stack [data-tech="Codex"]').count(),1);assert.ok(await page.locator('[data-tech="kagent"] img').evaluate(i=>i.getBoundingClientRect().width>=27));assert.equal(await page.locator('.wan-heading').evaluate(e=>getComputedStyle(e,'::before').content),'none');const arch=page.locator('.ai-architecture');assert.equal(await arch.getAttribute('open'),'');assert.ok(await arch.locator('.ai-cluster').isVisible());assert.ok(await page.locator('.software-row .ai-architecture').count()===1);assert.ok(await arch.locator('.ai-openai-logo').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0&&getComputedStyle(i).backgroundColor==='rgba(0, 0, 0, 0)')));assert.equal(await arch.locator('.ai-services>div').count(),6);await page.waitForFunction(()=>[...document.querySelectorAll('.ai-diagram img')].every(i=>i.complete&&i.naturalWidth>0));assert.ok(await arch.locator('.ai-diagram').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'AI architecture fits');await arch.locator('summary').click();assert.equal(await arch.getAttribute('open'),null);await arch.locator('summary').click();const tiles=await page.locator('.platform-quadrants .platform-group').evaluateAll(gs=>gs.map(g=>{let r=g.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));assert.ok(Math.abs(tiles[0].y-tiles[1].y)<2&&Math.abs(tiles[2].y-tiles[3].y)<2&&tiles[0].x<tiles[1].x&&tiles[2].x<tiles[3].x,'Two by two platform tiles');assert.ok(tiles.every(t=>Math.abs(t.w-tiles[0].w)<2&&Math.abs(t.h-tiles[0].h)<3),'Equal platform tile dimensions');assert.equal(await page.locator('.platform-badge[data-tech="KEDA"]').getAttribute('href'),'https://keda.sh/');assert.equal(await page.locator('.cluster-strip img').count(),2);await page.waitForFunction(()=>[...document.querySelectorAll('.platform-badge img,.bench-art img')].every(i=>i.complete&&i.naturalWidth>0));assert.doesNotMatch(await page.locator('#stage').innerHTML(),/EXTERNAL \/ 0U|1500 VA/);assert.match(decodeURIComponent(await page.locator('[data-external="mac"] img').getAttribute('src')),/viewBox="8 9 252 174"/);assert.match(decodeURIComponent(await page.locator('[data-external="gt"] img').getAttribute('src')),/width="182" height="178"/);
+ assert.equal(await page.locator('.bench-device').count(),3);assert.equal(await page.locator('.platform-badge').count(),35);assert.equal(await page.locator('.platform-quadrants .platform-group').count(),4);assert.deepEqual(await page.locator('.platform-quadrants .platform-group').evaluateAll(gs=>gs.map(g=>g.querySelectorAll('a.platform-badge').length)),[6,6,6,6]);assert.equal(await page.locator('.platform-extras .platform-badge').count(),11);assert.equal(await page.locator('.ai-stack .platform-badge').count(),5);assert.equal(await page.locator('.platform-mini:not(.ai-stack) .platform-badge').count(),6);assert.match(await page.locator('.ai-stack').innerText(),/preferred \/ evaluation/);assert.equal(await page.locator('.ai-stack [data-tech="Codex"]').count(),1);assert.ok(await page.locator('[data-tech="kagent"] img').evaluate(i=>i.getBoundingClientRect().width>=27));assert.equal(await page.locator('.wan-heading').evaluate(e=>getComputedStyle(e,'::before').content),'none');const arch=page.locator('.ai-architecture');assert.equal(await arch.getAttribute('open'),'');assert.ok(await arch.locator('.ai-cluster').isVisible());assert.ok(await page.locator('.software-row .ai-architecture').count()===1);assert.ok(await arch.locator('.ai-openai-logo').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0&&getComputedStyle(i).backgroundColor==='rgba(0, 0, 0, 0)')));assert.equal(await arch.locator('.ai-services>div').count(),6);await page.waitForFunction(()=>[...document.querySelectorAll('.ai-diagram img')].every(i=>i.complete&&i.naturalWidth>0));assert.ok(await arch.locator('.ai-diagram').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'AI architecture fits');await arch.locator('summary').click();assert.equal(await arch.getAttribute('open'),null);await arch.locator('summary').click();const tiles=await page.locator('.platform-quadrants .platform-group').evaluateAll(gs=>gs.map(g=>{let r=g.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));assert.ok(Math.abs(tiles[0].y-tiles[1].y)<2&&Math.abs(tiles[2].y-tiles[3].y)<2&&tiles[0].x<tiles[1].x&&tiles[2].x<tiles[3].x,'Two by two platform tiles');assert.ok(tiles.every(t=>Math.abs(t.w-tiles[0].w)<2&&Math.abs(t.h-tiles[0].h)<3),'Equal platform tile dimensions');assert.equal(await page.locator('.platform-badge[data-tech="KEDA"]').getAttribute('href'),'https://keda.sh/');assert.equal(await page.locator('.cluster-strip img').count(),2);await page.waitForFunction(()=>[...document.querySelectorAll('.platform-badge img,.bench-art img')].every(i=>i.complete&&i.naturalWidth>0));assert.doesNotMatch(await page.locator('#stage').innerHTML(),/EXTERNAL \/ 0U|1500 VA/);assert.match(decodeURIComponent(await page.locator('[data-external="mac"] img').getAttribute('src')),/viewBox="0 0 207 103"/);assert.match(decodeURIComponent(await page.locator('[data-external="gt"] img').getAttribute('src')),/width="182" height="178"/);
 
  assert.match(await page.locator('link[rel="icon"]').getAttribute('href'),/^data:image\/svg\+xml,/);
  assert.ok(await page.locator('.cluster-strip img').first().isVisible());assert.match(await page.locator('#cluster-description').innerText(),/High-availability/);
@@ -24,7 +24,7 @@ for(const [width,height] of [[1440,900],[1920,1080],[390,844],[360,800]]){
  await page.locator('[data-isp="videotron"]').click();assert.match(await page.locator('#topology').innerText(),/Helix Fi 2/);assert.match(await page.locator('#isp-comparison').innerText(),/50 Mbps/);assert.equal(await page.locator('.port-cell.assigned').count(),10);
  await page.locator('[data-isp="bell"]').click();assert.match(await page.locator('#topology').innerText(),/Giga Hub 2.0/);
 
- assert.equal(await page.locator('#save').isVisible(),false);assert.equal(await page.locator('#saved').isVisible(),false);assert.equal(await page.locator('#build-version').isVisible(),false);assert.equal(await page.locator('#name').innerText(),'Reference homelab');
+ assert.equal(await page.locator('#settings').isVisible(),false);assert.equal(await page.locator('#save').isVisible(),false);assert.equal(await page.locator('#saved').isVisible(),false);assert.equal(await page.locator('#build-version').isVisible(),false);assert.equal(await page.locator('#name').innerText(),'Reference homelab');
  assert.equal(await page.locator('.section-icon').count(),11);assert.equal(await page.locator('.finish-visual svg').count(),3);
  if(width>950){let catalog=await page.locator('.component-column').boundingBox(),preview=await page.locator('.preview-column').boundingBox();assert.ok(preview.x<catalog.x);assert.ok(Math.abs(catalog.y-preview.y)<3);assert.equal(await page.locator('.component-column .relation').count(),3);await page.waitForFunction(()=>{let p=document.querySelector('.bom-panel'),l=document.querySelector('#parts');return p.style.getPropertyValue('--bom-scroll-height')&&l.clientHeight>0});const sizes=await page.evaluate(()=>({scroll:document.querySelector('#parts').clientHeight,content:document.querySelector('#parts').scrollHeight,left:document.querySelector('.preview-column').getBoundingClientRect().height,right:document.querySelector('.component-column').getBoundingClientRect().height}));assert.ok(sizes.scroll<=782,'BOM maximum useful height');assert.ok(sizes.scroll>=Math.min(278,sizes.content)-2,'BOM remains usable');console.log('Rail heights '+width+': '+JSON.stringify(sizes))}
  const rail=await page.evaluate(()=>{const result={};for(const name of ['preview-column','component-column']){const parent=document.querySelector('.'+name),bounds=parent.getBoundingClientRect();result[name]={width:bounds.width,left:bounds.left,right:bounds.right,panels:[...parent.children].map(e=>{const b=e.getBoundingClientRect();return {cls:e.className,left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height}})}}return result});
@@ -42,7 +42,7 @@ for(const [width,height] of [[1440,900],[1920,1080],[390,844],[360,800]]){
  const architecture=await page.locator('.software-row').evaluate(e=>{const [platform,ai]=[...e.children].map(c=>c.getBoundingClientRect()),row=e.getBoundingClientRect(),hardware=document.querySelector('.builder-top').getBoundingClientRect(),adr=document.querySelector('.decision-wide').getBoundingClientRect();return {platform:platform.toJSON(),ai:ai.toJSON(),row:row.toJSON(),hardware:hardware.toJSON(),adr:adr.toJSON()}});
  assert.ok(architecture.row.top>=architecture.hardware.bottom,'Software follows both hardware rails');
  assert.ok(architecture.adr.top>=architecture.row.bottom,'Software directly precedes ADR');
- if(width>950){assert.ok(Math.abs(architecture.platform.top-architecture.ai.top)<2,'Platform and AI share a row');assert.ok(architecture.platform.right<architecture.ai.left,'Platform precedes AI horizontally')}else{assert.ok(architecture.ai.top>=architecture.platform.bottom,'Software stacks on mobile')}
+ if(width>950){assert.ok(Math.abs((architecture.platform.top+architecture.platform.bottom)-(architecture.ai.top+architecture.ai.bottom))<3,'Platform and AI are vertically centered');assert.ok(architecture.platform.right<architecture.ai.left,'Platform precedes AI horizontally')}else{assert.ok(architecture.ai.top>=architecture.platform.bottom,'Software stacks on mobile')}
  assert.deepEqual(await page.locator('#isp-select button').evaluateAll(bs=>bs.map(b=>({label:b.getAttribute('aria-label'),text:[...b.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim()}))),[{label:'Bell',text:''},{label:'Vidéotron',text:''}]);
  assert.ok(await page.locator('#parts').evaluate(e=>{const bounds=e.getBoundingClientRect(),gutter=parseFloat(getComputedStyle(e).paddingRight);return getComputedStyle(e).scrollbarGutter==='stable'&&gutter>=12&&[...e.querySelectorAll('.part')].every(p=>p.getBoundingClientRect().right<=bounds.right-gutter)}),'Scrollbar has its own gutter outside component rows');
  assert.doesNotMatch(await page.locator('#stage .mount-hit').allTextContents().then(ts=>ts.join(' ')),/PRODESK|ELITE MINI|MIKROTIK|MINI PC/);
@@ -71,4 +71,51 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
  if(width===1440||width===390){await page.evaluate(()=>window.scrollTo(0,Math.min(900,document.documentElement.scrollHeight-innerHeight)));const before=await page.evaluate(()=>window.scrollY);await page.reload();await page.waitForFunction(()=>!document.documentElement.classList.contains('restoring-scroll')&&document.querySelector('#stage svg'));await page.waitForFunction(y=>Math.abs(window.scrollY-y)<8,before);assert.ok(Math.abs(await page.evaluate(()=>window.scrollY)-before)<8,'Reload restores position');}assert.deepEqual(errors,[],'Browser errors at '+width);await page.close();
  console.log('PASS '+width+' × '+height);
 }
+
+// Exercise the owner-only UI against the same notes API contract used in production.
+const ownerPage=await browser.newPage({viewport:{width:390,height:844}});
+const savedNotes=new Map();
+await ownerPage.route('**/functions/v1/minihomelab-api',route=>{
+ const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type,apikey','Access-Control-Allow-Methods':'POST, OPTIONS'};
+ if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+ const input=route.request().postDataJSON();
+ const send=(value,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(value)});
+ if(input.action==='theme')return send({colors:{}});
+ if(input.action==='prices')return send([]);
+ if(input.token!=='review-owner')return send({error:'Unauthorized'},403);
+ switch(input.action){
+  case 'admin':return send({ok:true});
+  case 'history':return send([]);
+  case 'notesList':return send({notes:[...savedNotes.values()].filter(note=>note.done===input.done),next:null});
+  case 'noteAdd':{
+   const row={id:1,body:input.body,done:false,created_at:'2026-11-30T00:00:00Z'};
+   savedNotes.set(row.id,row);return send(row,201);
+  }
+  case 'noteStatus':{
+   const row=savedNotes.get(input.id);row.done=input.done;return send(row);
+  }
+  default:return send({error:'Unknown action'},400);
+ }
+});
+await ownerPage.goto(url+'/#admin=review-owner');
+await ownerPage.getByRole('button',{name:'Admin settings'}).click();
+await ownerPage.locator('#admin-notes-view').click();
+const noteText='Review rack clearance <phase 2>';
+await ownerPage.getByLabel('New note').fill(noteText);
+await ownerPage.getByRole('button',{name:'Save note',exact:true}).click();
+await ownerPage.getByText(noteText,{exact:true}).waitFor();
+await ownerPage.getByRole('button',{name:'Mark done'}).click();
+await ownerPage.getByText('No open notes.',{exact:true}).waitFor();
+await ownerPage.reload();
+await ownerPage.getByRole('button',{name:'Admin settings'}).click();
+await ownerPage.locator('#admin-notes-view').click();
+await ownerPage.locator('#admin-notes-done').click();
+await ownerPage.getByText(noteText,{exact:true}).waitFor();
+await ownerPage.getByRole('button',{name:'Reopen'}).click();
+await ownerPage.getByText('No completed notes.',{exact:true}).waitFor();
+await ownerPage.locator('#admin-notes-open').click();
+await ownerPage.getByText(noteText,{exact:true}).waitFor();
+await ownerPage.screenshot({path:'test-results/admin-notes.png'});
+await ownerPage.close();
+console.log('PASS owner notes save, reload, complete and reopen');
 }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve))}

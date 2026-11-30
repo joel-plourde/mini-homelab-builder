@@ -14,3 +14,9 @@ For self-hosting: create a Supabase project, reproduce the above schema with RLS
 ## Reference configuration
 
 The version-1 build format supports optional `isp` (`bell` or `videotron`) and phase `2.5` without changing the payload version. Existing saves without `isp` default to Bell. The optional storage milestone adds NAS and UPS together. The foundation excludes both. The final HA preset includes both and three G9 control-plane nodes. The comparison uses illustrative provider plans and does not change local hardware automatically.
+
+## Admin notes
+
+The owner link opens **Admin settings → Notes**. Each note is a separate row in `mhl_admin_notes`. New notes appear under Open. Mark done and Reopen move individual records between the two lists. The queue is shared across builds.
+
+For self-hosting, apply [the notes table schema](../supabase/schema/admin_notes.sql) and deploy [the API](../supabase/functions/minihomelab-api/index.ts). The owner capability is validated on every notes request. Owner actions are `notesList`, `noteAdd`, and `noteStatus`. Each addition uses a client-generated request ID so a retry can recover a successful save. An authorized review can read pending work with `select id, body, created_at from public.mhl_admin_notes where not done order by id`.

@@ -9,3 +9,11 @@ Database resources use mhl_ prefixes and minihomelab-api. Never modify unrelated
 Keep the model and Chromium suites in CI. Before publication test all four phase presets (including optional 2.5), WAN comparison, BOM scroll, rail alignment, half-U capacity, rack overflow, quantity edits, exports, share/edit separation, admin rejection, theme revision restores and responsive layouts. Verify public Pages revision before claiming deployment.
 
 Platform stack: use a compact two-by-two group layout with six small linked logos per group and two compact secondary tiles for AI & LLMOps and tools/access. Keep target roles in accessible link titles; avoid implying all tools are deployed.
+
+## Design review before implementation
+
+- Design for Joel's preferences first: professional, premium but restrained, dense and legible, muted section-specific accents, consistent small icons, clean typography, purposeful dotted relationships, neutral hardware illustrations. Avoid excessive badges, oversized logos, unnecessary text, redundant sections and empty filler space.
+- Start by questioning the layout: is every section necessary, is related information grouped, can existing controls do the job, do both rails use their space productively, and would a compact grid be clearer than another vertical stack? Prefer balanced tiles with consistent dimensions and natural content flow. Use extra height for useful scrollable content, never artificially stretch the hardware art.
+- Check contrast at actual rendered icon sizes, including dark backgrounds. Prefer official light/white artwork where appropriate. Verify mobile and desktop hierarchy, spacing, wrapping and alignment; preserve the approved visual language across changes.
+- Make informed design decisions autonomously. Show alternatives only when the choice materially changes the result. Before implementing, compare the proposed change against previous feedback and the existing MiniPCBuilder/MiniHomelab design. Avoid repeating known rejected patterns.
+- Validate before reporting completion: model tests, browser layout assertions, asset loading, and the final successful Pages deployment for the latest commit. Inspect rendered screenshots when available; disclose if visual inspection was not possible. Do not equate a successful commit with deployment.

@@ -45,3 +45,5 @@ test('platform badges reflect the homelab profile with grouped architecture laye
 test('compact platform tiles preserve all technologies and project links',()=>{const tech=[...html.matchAll(/class="platform-badge" data-tech="([^"]+)" href="(https:\/\/[^"]+)"/g)];assert.equal(tech.length,29);assert.equal(new Set(tech.map(x=>x[1])).size,29);assert.match(html,/KEDA · Agent track/);assert.match(html,/class="platform-quadrants"/)});
 
 test('AI and LLMOps groups documented agent tools separately from access tools',()=>{const ai=html.slice(html.indexOf('class="platform-mini ai-stack"'),html.indexOf('class="platform-mini"'));for(const n of ['KEDA','kagent','Claude Agent SDK'])assert.ok(ai.includes('data-tech="'+n+'"'),n);assert.match(ai,/planned \/ evaluation/);assert.match(ai,/OpenAPPA/);assert.doesNotMatch(ai,/data-tech="Tailscale"/)});
+
+test('Helm uses the official high contrast white icon',()=>{const badge=html.match(/<a class="platform-badge" data-tech="Helm"[\s\S]*?<\/a>/)?.[0];assert.ok(badge);const svg=decodeURIComponent(badge.match(/src="data:image\/svg\+xml,([^"]+)"/)[1]);assert.match(svg,/#fff|white/i);assert.doesNotMatch(svg,/#0f1689/i)});

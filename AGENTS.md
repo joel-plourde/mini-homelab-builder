@@ -8,4 +8,4 @@ Database resources use mhl_ prefixes and minihomelab-api. Never modify unrelated
 
 Keep the model and Chromium suites in CI. Before publication test all four phase presets (including optional 2.5), WAN comparison, BOM scroll, rail alignment, half-U capacity, rack overflow, quantity edits, exports, share/edit separation, admin rejection, theme revision restores and responsive layouts. Verify public Pages revision before claiming deployment.
 
-Platform stack: use a compact two-by-two group layout with six small linked logos per group and an additional-tools strip. Keep target roles in accessible link titles; avoid implying all tools are deployed.
+Platform stack: use a compact two-by-two group layout with six small linked logos per group and two compact secondary tiles for AI & LLMOps and tools/access. Keep target roles in accessible link titles; avoid implying all tools are deployed.

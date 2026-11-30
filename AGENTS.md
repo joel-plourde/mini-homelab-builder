@@ -17,3 +17,5 @@ Platform stack: use a compact two-by-two group layout with six small linked logo
 - Check contrast at actual rendered icon sizes, including dark backgrounds. Prefer official light/white artwork where appropriate. Verify mobile and desktop hierarchy, spacing, wrapping and alignment; preserve the approved visual language across changes.
 - Make informed design decisions autonomously. Show alternatives only when the choice materially changes the result. Before implementing, compare the proposed change against previous feedback and the existing MiniPCBuilder/MiniHomelab design. Avoid repeating known rejected patterns.
 - Validate before reporting completion: model tests, browser layout assertions, asset loading, and the final successful Pages deployment for the latest commit. Inspect rendered screenshots when available; disclose if visual inspection was not possible. Do not equate a successful commit with deployment.
+
+AI/LLMOps preference: OpenAI Agents SDK and MCP, alongside KEDA and kagent. Keep the ChatGPT/Codex-to-Talos MCP reference diagram expandable by default; do not claim the illustrated integration is live.

@@ -214,7 +214,16 @@ main,header nav,.intro,.hero-copy,.hero-bottom,.workspace,.builder-top,.preview-
 @media(max-width:950px){.adr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.adr-record{grid-column:1/-1}.adr-results span:last-child{display:none}}
 @media(max-width:600px){.decision-panel .decision-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.decision-panel .decision-stat{padding:11px}.decision-panel .decision-stat:nth-child(2){border-right:0}.decision-panel .decision-stat:nth-child(-n+2){border-bottom:1px solid #ffffff12}.decision-panel .decision-stat strong{font-size:20px}.adr{grid-template-columns:1fr;padding:12px;gap:10px}.adr-record{grid-column:auto}.adr-group-head{padding:9px 11px}.adr-group-name{gap:6px}.adr-group-name h3{font-size:13px}.adr-category-icon{width:24px;height:24px}.adr-group-count{font-size:9px}.adr-open-count{font-size:9px!important}.adr h3{font-size:13px}}
 
-.studio-workspace .builder-top>.preview-column>.visual{min-height:0;display:block}.preview-column .visual .stage{display:block;min-height:0;flex:none}.preview-column .rack-canvas{max-height:620px;min-height:0;width:100%;height:auto}.cluster-strip img{width:25px;height:25px;object-fit:contain}
+.studio-workspace .builder-top>.preview-column>.visual{min-height:0;display:block}.preview-column .visual .stage{
+  display:block;min-height:0;flex:none;
+  --grid-spacing:clamp(11px,1.6vw,22px);
+  --grid-line:rgb(145 175 176 / 7%);
+  background-color:#11181b;
+  background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--grid-line) 1px,transparent 1px),
+    linear-gradient(140deg,#263438,#101719);
+  background-size:var(--grid-spacing) var(--grid-spacing),var(--grid-spacing) var(--grid-spacing),100% 100%;
+}.preview-column .rack-canvas{max-height:620px;min-height:0;width:100%;height:auto}.cluster-strip img{width:25px;height:25px;object-fit:contain}
 .external-infra{background:color-mix(in srgb,var(--panel) 86%,#53696a);--local:#a8bfc1}.external-infra .section-kicker,.platform-stack .section-kicker{color:var(--local)}.external-infra .head{align-items:center}.external-infra h2{margin-bottom:10px}
 .bench-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;padding:10px;background:#10191b;border:1px solid #ffffff10;border-radius:9px;background-image:radial-gradient(#90b1b110 1px,transparent 1px);background-size:18px 18px}
 .bench-device{display:flex;flex-direction:column;min-width:0;position:relative}.bench-art{height:145px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}.bench-art img{display:block;height:100%;width:100%;max-width:205px;object-fit:contain;object-position:center bottom}.bench-device[data-external=mac] .bench-art img{height:78%;align-self:flex-end}.bench-surface{height:10px;background:linear-gradient(#58676b 0 2px,#37464a 2px 5px,#202c30 5px 10px);border-radius:2px;box-shadow:0 5px 7px #0005;margin:0 -2px 8px}.bench-meta{padding:6px 6px 9px}.bench-phase{font:10px ui-monospace,monospace;color:#a8bfc1}.bench-meta h3{font-size:13px;margin:6px 0 2px;overflow-wrap:anywhere}.bench-meta p{font-size:11px;color:var(--muted);margin:0 0 5px}.bench-meta small{font-size:10px}.external-note{margin:10px 0 0}
@@ -461,8 +470,6 @@ function macBody(){
 }
 function macStudioArt(){
   return `<svg viewBox="0 0 760 355" class="rack-canvas poc-canvas" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mac Studio front elevation with two USB-C ports and an SDXC slot">
-    <defs><linearGradient id="poc-bg"><stop stop-color="#263438"/><stop offset="1" stop-color="#101719"/></linearGradient><pattern id="mac-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#91afb0" stroke-opacity=".07"/></pattern></defs>
-    <rect width="760" height="355" fill="url(#poc-bg)"/><rect width="760" height="355" fill="url(#mac-grid)"/>
     <text x="24" y="29" fill="#a6babb" font-size="10" letter-spacing="1.4">FRONT ELEVATION / VIRTUAL LAB</text>
     <g transform="translate(173 39) scale(2)">${macBody()}</g>
     <path d="M245 199v70h-52m319-69v69h52" fill="none" stroke="#789498"/>
@@ -487,10 +494,10 @@ $('external-bench').innerHTML='<div class="bench-grid">'+list.map(x=>'<article c
 function draw(){drawExternal();
 
 const r=rack(),cap=capacity(),m=mounts(),occ=used();$('racktitle').textContent=r?r.name:qty('mac')?'Mac Studio / POC':'No rack selected';$('rackstat').innerHTML='<strong>'+occ+'U / '+cap+'U</strong> allocated · '+Math.max(0,cap-occ)+'U free';
-if(!r){$('stage').innerHTML=qty('mac')?macStudioArt():'<svg viewBox="0 0 760 350" class="rack-canvas" role="img" aria-label="No physical rack selected"><rect width="760" height="350" fill="#11181b"/>'+label(380,175,'No physical rack selected',16,'#dce6e5','text-anchor="middle"')+label(380,197,'Add a cabinet to begin the layout.',11,'#8a9b9e','text-anchor="middle"')+'</svg>';return}
+if(!r){$('stage').innerHTML=qty('mac')?macStudioArt():'<svg viewBox="0 0 760 350" class="rack-canvas" role="img" aria-label="No physical rack selected">'+label(380,175,'No physical rack selected',16,'#dce6e5','text-anchor="middle"')+label(380,197,'Add a cabinet to begin the layout.',11,'#8a9b9e','text-anchor="middle"')+'</svg>';return}
 const u=52,shown=Math.max(cap,occ),top=54,bottom=top+shown*u,rw=view==='side'?Math.round(r.depth*u/44.45):297,W=Math.max(620,rw+295),rx=Math.round((W-rw-(view==='side'?0:145))/2),ix=rx+17,iw=rw-34,H=bottom+72;
 const pal=state.finish==='silver'?['#c5cacc','#81898c','#5d6568']:state.finish==='white'?['#e4e3dc','#b1b5b1','#777e7c']:['#525b60','#30383c','#1c2326'];
-let s='<svg class="rack-canvas" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" aria-label="'+esc(view+' rack elevation, '+occ+' of '+cap+' rack units')+'"><defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#454d51"/><stop offset="1" stop-color="#21272a"/></linearGradient><linearGradient id="nas-metal"><stop stop-color="#555f64"/><stop offset="1" stop-color="#3e474b"/></linearGradient><linearGradient id="stage-light" x2=".8" y2="1"><stop stop-color="#263438"/><stop offset="1" stop-color="#101719"/></linearGradient><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#91afb0" stroke-opacity=".07"/></pattern></defs>'+box(0,0,W,H,'url(#stage-light)')+box(0,0,W,H,'url(#grid)');
+let s='<svg class="rack-canvas" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" aria-label="'+esc(view+' rack elevation, '+occ+' of '+cap+' rack units')+'"><defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#454d51"/><stop offset="1" stop-color="#21272a"/></linearGradient><linearGradient id="nas-metal"><stop stop-color="#555f64"/><stop offset="1" stop-color="#3e474b"/></linearGradient></defs>';
 s+=label(23,24,'TECHNICAL ELEVATION / '+view.toUpperCase(),10,'#a6babb','letter-spacing="1.2"')+label(W-23,24,'10-INCH PLATFORM',10,'#82989b','text-anchor="end" letter-spacing="1"');
 s+=box(rx-11,top-15,rw+22,shown*u+30,'#0b1012','#414a4e',5)+box(rx,top-3,rw,shown*u+6,'#171e21','',2);
 for(let i=0;i<shown;i++){let yy=bottom-i*u;s+=ln(rx-25,yy,rx-19,yy,'#8b9a9d')+label(rx-31,yy-u/2+4,(i+1)+'U',10,'#9eafb0','text-anchor="end"')+ln(ix,yy,ix+iw,yy,'#49565a','stroke-opacity=".55" stroke-dasharray="3 5"')}

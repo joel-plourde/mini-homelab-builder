@@ -72,6 +72,41 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
  console.log('PASS '+width+' × '+height);
 }
 
+// Sample the rendered pixels in the side margins where the capped drawing used to end.
+const widePage=await browser.newPage({viewport:{width:3840,height:2160}});
+await widePage.goto(url);
+const wideStage=widePage.locator('#stage');
+for(const view of ['front','rear','side']){
+ await widePage.locator('[data-view="'+view+'"]').click();
+ await wideStage.locator('svg[aria-label^="'+view+' rack elevation"]').waitFor();
+ const screenshot=await wideStage.screenshot({path:'test-results/rack-4k-'+view+'.png'});
+ const margins=await widePage.evaluate(async encoded=>{
+  const image=new Image();
+  image.src='data:image/png;base64,'+encoded;
+  await image.decode();
+  const canvas=document.createElement('canvas');
+  canvas.width=image.width;canvas.height=image.height;
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(image,0,0);
+  const {data}=ctx.getImageData(0,0,canvas.width,canvas.height);
+  const green=(x,y)=>data[4*(y*canvas.width+x)+1];
+  function gridLines(x,y,dx,dy){
+   let count=0;
+   for(let i=1;i<100;i++){
+    const px=x+i*dx,py=y+i*dy;
+    if(green(px,py)>Math.max(green(px-dx,py-dy),green(px+dx,py+dy))+3)count++;
+   }
+   return count;
+  }
+  return [8,image.width-110].map(x=>[gridLines(x,83,1,0),gridLines(x+4,40,0,1)]);
+ },screenshot.toString('base64'));
+ for(const [vertical,horizontal] of margins){
+  assert.ok(vertical>=3 && horizontal>=3,'Square grid reaches both edges in 4K '+view+' view');
+ }
+}
+await widePage.close();
+console.log('PASS 3840 × 2160 rack grid in all three elevations');
+
 // Exercise the owner-only UI against the same notes API contract used in production.
 const ownerPage=await browser.newPage({viewport:{width:390,height:844}});
 const savedNotes=new Map();

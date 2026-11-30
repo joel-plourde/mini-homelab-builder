@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Keep the MiniPCBuilder interaction pattern: broad left rack visualization, appearance, external infrastructure bench, platform stack and topology, right Components & BOM, compact AI integration, linked notes, estimate and power, full-width grouped ADRs at the bottom, neutral hardware, muted section-specific colors, dotted visual relationships, Appearance before topology, compatibility review below components. Never theme hardware artwork. Preserve responsive usability and version-1 JSON imports.
+Keep the MiniPCBuilder interaction pattern: broad left rack visualization, appearance, external infrastructure bench, topology, right Components & BOM, platform stack and AI integration side by side before ADR, linked notes, estimate and power, full-width grouped ADRs at the bottom, neutral hardware, muted section-specific colors, dotted visual relationships, Appearance before topology, compatibility review below components. Never theme hardware artwork. Preserve responsive usability and version-1 JSON imports.
 
 Use Canadian exact-SKU observations only; no fictional prices, no US conversion as a retail quote. Preserve date and retailer; consolidate per SKU/retailer/day. Clearly label estimates and missing data.
 
@@ -25,3 +25,5 @@ Decision library: default status Kanban, category icon filters and alternative g
 ADR: uniform neutral cards, small category/status accents, no repeated status in Kanban. Hide rejected by default; explicit All and Rejected filters remain. Compact side-by-side controls, shorter scroll lanes, circular finish swatches and larger previews. AI diagram open by default.
 
 Keep the tools/access tile populated only with tools supported by the platform roadmap, with post-Phase-3 items clearly marked. Use a dark monochrome Codex glyph on a light neutral backing; retain the full Vidéotron wordmark, not a generic V. Keep Mac Studio geometry faithful to Apple reference art.
+
+Layout: Platform Stack and AI Integration share a software row after both hardware rails and immediately before ADR; stack on mobile. Provider selector uses accessible icon-only buttons. Keep one external rack callout per component, with no repeated device names printed on hardware faces. Preserve the rounded reference-proportioned Mac Studio enclosure, projected top Apple mark, front I/O and recessed intake base in both POC and external bench. Reserve a clear scrollbar gutter outside BOM cards.

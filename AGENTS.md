@@ -21,3 +21,5 @@ Platform stack: use a compact two-by-two group layout with six small linked logo
 AI/LLMOps preference: OpenAI Agents SDK and MCP, alongside KEDA and kagent. Keep the ChatGPT/Codex-to-Talos MCP reference diagram expandable by default; do not claim the illustrated integration is live.
 
 Decision library: default status Kanban, category icon filters and alternative grouped card view. Preserve full decision rationale and next steps, collapsed by default. Keep status semantics read-only unless a deliberate editing workflow is approved. Balance rails against total left/right content, not only the platform section. Avoid first-paint scroll jumps on reload.
+
+ADR: uniform neutral cards, small category/status accents, no repeated status in Kanban. Hide rejected by default; explicit All and Rejected filters remain. Compact side-by-side controls, shorter scroll lanes, circular finish swatches and larger previews. AI diagram open by default.

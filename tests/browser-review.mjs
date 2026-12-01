@@ -41,6 +41,8 @@ for(const [width,height] of [[1440,900],[1920,1080],[390,844],[360,800]]){
 
  if(width===1440||width===390){
   await page.locator('.network-contained > .head').screenshot({path:'test-results/network-'+width+'.png'});
+  await page.locator('.visual').screenshot({path:'test-results/rack-panel-'+width+'.png'});
+  await page.locator('.external-infra').screenshot({path:'test-results/external-'+width+'.png'});
   await page.locator('.software-row').screenshot({path:'test-results/software-'+width+'.png'});
  }
  const architecture=await page.locator('.software-row').evaluate(e=>{const [platform,ai]=[...e.children].map(c=>c.getBoundingClientRect()),row=e.getBoundingClientRect(),hardware=document.querySelector('.builder-top').getBoundingClientRect(),adr=document.querySelector('.decision-wide').getBoundingClientRect();return {platform:platform.toJSON(),ai:ai.toJSON(),row:row.toJSON(),hardware:hardware.toJSON(),adr:adr.toJSON()}});

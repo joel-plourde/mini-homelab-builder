@@ -13,7 +13,7 @@ For self-hosting: create a Supabase project, reproduce the above schema with RLS
 
 ## Reference configuration
 
-The version-1 build format supports optional `isp` (`bell` or `videotron`) and phase `2.5` without changing the payload version. Existing saves without `isp` default to Bell. The optional storage milestone adds NAS and UPS together. The foundation excludes both. The final HA preset includes both and three G9 control-plane nodes. The comparison uses illustrative provider plans and does not change local hardware automatically.
+The presets progress from the standalone Mac Studio POC to the first physical node, NAS, three-node HA, and finally UPS and outdoor Wi-Fi upgrades. New builds use Vidéotron. Version-1 payloads carry phaseSchema 2 to distinguish the revised numbering. Older imports retain their inventory and explicit provider selections.
 
 ## Admin notes
 

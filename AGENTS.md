@@ -6,7 +6,7 @@ Use Canadian exact-SKU observations only; no fictional prices, no US conversion 
 
 Database resources use mhl_ prefixes and minihomelab-api. Never modify unrelated app tables. Only public publishable key in client; private edit/admin capabilities are hashed server-side. New saved builds require owner capability, updates require matching edit capability, and build revisions increment on each database update. Never expose owner tokens in commits. No credentials or original personal planning notes in commits. Theme revisions are append-only; reset/restore saves a new revision.
 
-Keep the model and Chromium suites in CI. Before publication test all four phase presets (including optional 2.5), WAN comparison, BOM scroll, rail alignment, half-U capacity, rack overflow, quantity edits, exports, share/edit separation, admin rejection, theme revision restores and responsive layouts. Verify public Pages revision before claiming deployment.
+Keep the model and Chromium suites in CI. Before publication test all five presets (POC, first iteration, NAS, HA and upgrades), WAN comparison, BOM scroll, rail alignment, half-U capacity, rack overflow, quantity edits, exports, share/edit separation, admin rejection, theme revision restores and responsive layouts. Verify public Pages revision before claiming deployment.
 
 Platform stack: use a compact two-by-two group layout with six small linked logos per group and two compact secondary tiles for AI & LLMOps and tools/access. Keep target roles in accessible link titles; avoid implying all tools are deployed.
 

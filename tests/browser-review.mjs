@@ -39,7 +39,10 @@ for(const [width,height] of [[1440,900],[1920,1080],[390,844],[360,800]]){
  assert.deepEqual(rail['component-column'].panels.filter(p=>p.cls.startsWith('panel')).map(p=>p.cls.split(' ')[1]),['assembly','notes','estimate','power']);
  assert.deepEqual(rail['preview-column'].panels.filter(p=>p.cls.startsWith('panel')).map(p=>p.cls.split(' ')[1]),['visual','appearance','external-infra','network']);
 
- if(width===1440||width===390)await page.locator('.software-row').screenshot({path:'test-results/software-'+width+'.png'});
+ if(width===1440||width===390){
+  await page.locator('.network-contained > .head').screenshot({path:'test-results/network-'+width+'.png'});
+  await page.locator('.software-row').screenshot({path:'test-results/software-'+width+'.png'});
+ }
  const architecture=await page.locator('.software-row').evaluate(e=>{const [platform,ai]=[...e.children].map(c=>c.getBoundingClientRect()),row=e.getBoundingClientRect(),hardware=document.querySelector('.builder-top').getBoundingClientRect(),adr=document.querySelector('.decision-wide').getBoundingClientRect();return {platform:platform.toJSON(),ai:ai.toJSON(),row:row.toJSON(),hardware:hardware.toJSON(),adr:adr.toJSON()}});
  assert.ok(architecture.row.top>=architecture.hardware.bottom,'Software follows both hardware rails');
  assert.ok(architecture.adr.top>=architecture.row.bottom,'Software directly precedes ADR');

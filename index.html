@@ -387,8 +387,17 @@ main,header nav,.intro,.hero-copy,.hero-bottom,.workspace,.builder-top,.preview-
   background-size:min(58%,390px) auto;
 }
 
-.preview-column>.visual{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20105%22%20fill%3D%22none%22%20stroke%3D%22%23a0b7bc%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20opacity%3D%22.19%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M30%2078%20124%2018h173l-94%2060zM30%2078v10h173V78m0%200%2094-60v10l-94%2060M75%2078l94-60m45%2060%2082-52%22%2F%3E%3Cpath%20d%3D%22M65%2065h173M85%2052h173M105%2039h173M125%2026h173%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Ccircle%20cx%3D%22119%22%20cy%3D%2277%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22197%22%20cy%3D%2277%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-repeat:no-repeat;background-position:right top;background-size:min(48%,330px) auto}
-.preview-column>.external-infra{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20100%22%20fill%3D%22none%22%20stroke%3D%22%23a6c0b7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20opacity%3D%22.22%22%3E%3Cpath%20d%3D%22M62%2062h221M92%2062v-9m160%209v-9M98%2039h49v14H98zM104%2044h18m-18%204h18m14-4h5m-5%204h5M176%2025h39v28h-39zM181%2030h29v18h-29zM185%2035h20m-20%205h20M236%2034h27v19h-27zM241%2038h17v10h-17z%22%2F%3E%3Cpath%20d%3D%22M76%2070h232M115%2053v9m80-9v9m55-9v9M147%2046h14m54-7h12%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Ccircle%20cx%3D%22161%22%20cy%3D%2246%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22227%22%20cy%3D%2239%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-repeat:no-repeat;background-position:right top;background-size:min(48%,330px) auto}
+
+/* Subtle rack-finish bubbles in the Appearance header. */
+.preview-column>.appearance{
+  background-image:
+    radial-gradient(circle at 79% 30%, #242b30 0 9px, #8b969a55 10px, transparent 11px),
+    radial-gradient(circle at 86% 49%, #aeb8ba88 0 12px, #dbe2e555 13px, transparent 14px),
+    radial-gradient(circle at 93% 25%, #e7e9e2aa 0 8px, #ffffff66 9px, transparent 10px);
+  background-repeat:no-repeat;
+  background-size:100% 90px;
+}
+@media(max-width:460px){.preview-column>.appearance{background-size:100% 70px}}
 
 /* AI header artwork sits above the architecture diagram. */
 .software-row>.platform-stack{--software-accent:#91c5b7}

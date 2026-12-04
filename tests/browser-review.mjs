@@ -94,6 +94,16 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
   await page.locator('[data-phase="'+phase+'"]').click();
   const diagram=page.locator('#stage svg');
   assert.equal(await diagram.locator('[data-port-callout]').count(),phase===-1?1:{1:4,2:5,3:5,4:6}[phase]);
+  if(phase>0){
+   const legend=diagram.locator('.rack-port-guide');
+   const desktop=width>=951;
+   assert.equal(await legend.getAttribute('data-guide-position'),desktop?'left':'below');
+   if(desktop) assert.equal(await legend.locator(':scope > rect').count(),0);
+   assert.ok(await legend.evaluate((el,atLeft)=>{
+    const rack=el.ownerSVGElement.querySelector('.mount-hit'),l=el.getBoundingClientRect(),r=rack.getBoundingClientRect();
+    return atLeft?l.right+8<r.left:l.top>r.bottom;
+   },desktop));
+  }
   assert.ok(await diagram.locator('[data-port-callout]').evaluateAll(els=>els.every(el=>{
    const target=el.ownerSVGElement.querySelector('[data-port="'+el.dataset.portCallout+'"]'),line=el.querySelector('path'),start=line?.getAttribute('d')?.match(/^M([\d.]+) ([\d.]+)/);
    return target&&start&&Math.abs(Number(start[1])-(Number(target.getAttribute('x'))+Number(target.getAttribute('width'))/2))<=1&&Math.abs(Number(start[2])-(Number(target.getAttribute('y'))+Number(target.getAttribute('height'))))<=2;
@@ -131,6 +141,12 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
  }
  if(width===390||width===1440){await capture(wiring,{path:'test-results/wiring-'+width+'.png'});await capture(page.locator('.external-infra'),{path:'test-results/bench-'+width+'.png'});await capture(page.locator('#notes'),{path:'test-results/checklist-'+width+'.png'});}
  await wiring.locator('summary').click();assert.equal(await wiring.getAttribute('open'),null);
+ if(width===1440){
+  await page.setViewportSize({width:390,height});
+  await page.locator('.rack-port-guide[data-guide-position="below"]').waitFor();
+  await page.setViewportSize({width,height});
+  await page.locator('.rack-port-guide[data-guide-position="left"]').waitFor();
+ }
  if(width===1440||width===390){await page.evaluate(()=>window.scrollTo(0,Math.min(900,document.documentElement.scrollHeight-innerHeight)));const before=await page.evaluate(()=>window.scrollY);await page.reload();await page.waitForFunction(()=>!document.documentElement.classList.contains('restoring-scroll')&&document.querySelector('#stage svg'));await page.waitForFunction(y=>Math.abs(window.scrollY-y)<8,before);assert.ok(Math.abs(await page.evaluate(()=>window.scrollY)-before)<8,'Reload restores position');}assert.deepEqual(errors,[],'Browser errors at '+width);await page.close();
  console.log('PASS '+width+' × '+height);
 }

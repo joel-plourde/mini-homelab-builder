@@ -514,6 +514,7 @@ function setQty(id,n){n=Math.max(0,Math.min(99,Math.floor(Number(n)||0)));if(cat
 function normalize(x){if(!x||x.version!==1||!x.items||typeof x.items!=='object')throw Error('Invalid build format');let items={},overrides={};for(const id of Object.keys(catalog)){let n=Number(x.items[id]);if(Number.isFinite(n)&&n>0)items[id]=Math.min(catalog[id].cat==='Rack'?1:99,Math.floor(n));let v=x.overrides?.[id];if(typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100000)overrides[id]=v}let racks=Object.keys(items).filter(id=>catalog[id].cat==='Rack');racks.slice(1).forEach(id=>delete items[id]);return {version:1,phaseSchema:2,phase:x.phaseSchema===2?([-1,1,2,3,4].includes(x.phase)?x.phase:0):({1:-1,2:1,2.5:2,3:4}[x.phase]||0),items,isp:x.isp==="bell"?"bell":"videotron",overrides,finish:['black','silver','white'].includes(x.finish)?x.finish:'black',order:Array.isArray(x.order)?x.order.filter(s=>typeof s==='string').slice(0,500):[],tax:!!x.tax,fees:Math.max(0,Math.min(100000,Number(x.fees)||0)),rate:Math.max(0,Math.min(2,Number(x.rate)||.106)),name:String(x.name||'Imported build').replace(/^Reference homelab · Phase [123]$/,'Reference homelab').slice(0,100)}}
 function mounts(){const order=['patch','router','routerpoe','switch','g6','eliteg6','ryzen','g9','ms01','msa2','odroid','flash','f8','pi','screen','blank'];const list=order.flatMap(id=>Array.from({length:qty(id)},(_,i)=>({id,key:id+'-'+i,p:catalog[id]})));const keys=state.order;return [...list.filter(x=>keys.includes(x.key)).sort((a,b)=>keys.indexOf(a.key)-keys.indexOf(b.key)),...list.filter(x=>!keys.includes(x.key))]}
 
+const rackDesktop=window.matchMedia?.('(min-width: 951px)');
 let selectedMount='',drawPortRoles={},drawPortJacks={},portAnchors=[];
 const labels={g6:'HP ProDesk 600 G6',g9:'HP Elite Mini 800 G9',eliteg6:'HP EliteDesk 800 G6',ryzen:'HP EliteDesk 805 G6',router:'MikroTik RB5009',routerpoe:'MikroTik RB5009 PoE',switch:'MikroTik CRS310',patch:'12-port patch panel',blank:'Vented blank',flash:'UGREEN DXP480T Plus',f8:'TerraMaster F8 SSD',ms01:'Minisforum MS-01',msa2:'Minisforum MS-A2'};
 const box=(x,y,w,h,f,s='',rx=0)=>'<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+Math.max(0,h)+'" rx="'+rx+'" fill="'+f+'"'+(s?' stroke="'+s+'"':'')+'/>';
@@ -643,7 +644,8 @@ for(const item of m){const y=bottom-(pos+item.p.u)*u,h=item.p.u*u;list.push({ite
 if(pos<cap){let y=bottom-cap*u,hh=(cap-pos)*u;s+=box(ix+1,y+2,iw-2,hh-4,'#1c2629','#3a494d',2)+label(ix+iw/2,y+hh/2+3,(cap-pos)+'U AVAILABLE',11,'#849a9e','text-anchor="middle" letter-spacing=".8"')}
 if(!m.some(x=>x.key===selectedMount))selectedMount=m.at(-1)?.key||'';
 for(const {item,y,h} of list){let name=labels[item.id]||item.p.name.split(' · ')[0],cls=selectedMount===item.key?' selected':'';s+='<g class="mount-hit'+cls+'" data-drag="'+item.key+'" tabindex="0" role="button" aria-label="'+esc(name)+', '+item.p.u+'U"><title>'+esc(name)+'</title>'+hardwareFace(item.p,ix,y,iw,h,item.key)+box(ix-2,y+1,iw+4,h-2,'transparent','transparent',3).replace('<rect ','<rect class="selection" ')+'</g>';if(view!=='side'){s+=ln(rx+rw+12,y+h/2,rx+rw+22,y+h/2,'#65777b')+label(rx+rw+27,y+h/2+3,name.length>24?name.slice(0,23)+'…':name,h<30?8.5:9.5,'#a9bbbc')}}
-const guide=elevationPortGuide(plan,W,bottom+65);if(guide.height)s=s.replace('viewBox="0 0 '+W+' '+H+'"','viewBox="0 0 '+W+' '+(H+guide.height)+'"');
+const guide=elevationPortGuide(plan,W,bottom+65,!!rackDesktop?.matches),leftInset=guide.leftInset||0;
+if(guide.height||leftInset)s=s.replace('viewBox="0 0 '+W+' '+H+'"','viewBox="'+(-leftInset)+' 0 '+(W+leftInset)+' '+(H+guide.height)+'"');
 s+=ln(rx-12,bottom+38,rx+rw+12,bottom+38,'#64787b')+ln(rx-12,bottom+34,rx-12,bottom+42,'#64787b')+ln(rx+rw+12,bottom+34,rx+rw+12,bottom+42,'#64787b')+label(rx+rw/2,bottom+54,view==='side'?r.depth+' mm nominal depth':'254 mm nominal mounting format',10,'#8c9fa2','text-anchor="middle"')+guide.art+'</svg>';
 $('stage').innerHTML=s;
  const stage=$('stage'),parts=[...stage.querySelectorAll('[data-drag]')];let drag=null;
@@ -715,14 +717,16 @@ function highlightedPort(key,x,y,w,h){
 }
 const portGuideOrder=['wan','uplink','node','desk','wifi','nas'];
 const portGuideLabels={wan:'WAN in',uplink:'Router uplink',node:'Talos nodes',desk:'Desk & wall runs',wifi:'Outdoor Wi-Fi',nas:'NAS storage'};
-function elevationPortGuide(plan,W,y){
+function elevationPortGuide(plan,W,y,desktop=false){
  if(!plan.routes.length)return {art:'',height:0};
  if(view==='side')return {art:label(W/2,y+22,'ETHERNET PORT GUIDE · VIEW FRONT OR REAR',15,'#b6caca','text-anchor="middle" letter-spacing=".65"'),height:34};
  const roles=portGuideOrder.filter(role=>portAnchors.some(p=>p.role===role));
  if(!roles.length)return {art:'',height:0};
  const guideX=22,guideW=W-44,columns=2,columnW=guideW/columns,rows=Math.ceil(roles.length/columns),panelH=39+rows*42;
- let marks='',body=box(guideX,y,guideW,panelH,'#122022','#466265',8)+label(guideX+15,y+23,'ETHERNET PORT GUIDE',18,'#d3e2e3','font-weight="650" letter-spacing="1.1"');
- body+=label(W-guideX-12,y+23,'PLANNED LINKS',13,'#a2b7bb','text-anchor="end" letter-spacing=".45"');
+ const leftInset=desktop?136:0,leftX=-114,leftY=y-82-roles.length*33;
+ let marks='',body=desktop
+   ?label(leftX,leftY,'ETHERNET PORT GUIDE',10.5,'#9bb2b4','font-weight="650" letter-spacing=".8"')
+   :box(guideX,y,guideW,panelH,'#122022','#466265',8)+label(guideX+15,y+23,'ETHERNET PORT GUIDE',18,'#d3e2e3','font-weight="650" letter-spacing="1.1"')+label(W-guideX-12,y+23,'PLANNED LINKS',13,'#a2b7bb','text-anchor="end" letter-spacing=".45"');
  const badge=(x,y,t,color,r,size)=>dot(x,y,r,'#142021',color)+label(x,y+4,t,size,color,'text-anchor="middle" font-weight="750"');
  for(const [i,role] of roles.entries()){
   const nodes=portAnchors.filter(p=>p.role===role),switches=nodes.filter(p=>p.key.startsWith('switch-')),patches=nodes.filter(p=>p.key.startsWith('patch-'));
@@ -730,10 +734,13 @@ function elevationPortGuide(plan,W,y){
   const shortnames={wan:'RB5009 ether1',uplink:'RB5009 SFP+ 1'};
   const physical=switches.length===1?'CRS310 '+plan.ports[Number(target.key.slice(7))].id:switches.length>1?'CRS310 ether '+switches.map(p=>Number(p.key.slice(7))+1).join(' / '):patches.length?'Patch '+patches.map(p=>p.key.slice(6)).join(' / '):role==='node'?'Node rear Ethernet':shortnames[role]||'See Networking';
   marks+='<g class="rack-port-leader" data-port-callout="'+target.key+'" data-callout-role="'+role+'"><title>'+esc(portGuideLabels[role]+' · '+physical)+'</title>'+ln(target.x,target.y,target.x,piny-6,color,'stroke-width="1.7"')+dot(target.x,target.y,1.6,color)+badge(target.x,piny,code,color,6.6,11.5)+'</g>';
-  const x=guideX+15+(i%columns)*columnW,yy=y+55+Math.floor(i/columns)*42;
-  body+='<g data-port-key="'+role+'">'+badge(x+7,yy,code,color,8,12)+label(x+24,yy+4,portGuideLabels[role],19,color,'font-weight="650"')+label(x+24,yy+21,physical,16,'#b6caca')+'</g>';
+
+  const x=desktop?leftX:guideX+15+(i%columns)*columnW,yy=desktop?leftY+21+i*33:y+55+Math.floor(i/columns)*42;
+  body+='<g data-port-key="'+role+'">'+(desktop
+   ?'<g opacity=".82">'+badge(x+6,yy-1,code,color,6,9)+'</g>'+label(x+19,yy+3,portGuideLabels[role],13.5,'#ccd8d8','font-weight="550"')+label(x+19,yy+17,physical,11,'#a4b8b9')
+   :badge(x+7,yy,code,color,8,12)+label(x+24,yy+4,portGuideLabels[role],19,color,'font-weight="650"')+label(x+24,yy+21,physical,16,'#b6caca'))+'</g>';
  }
- return {art:marks+'<g class="rack-port-guide" aria-label="Ethernet port legend">'+body+'</g>',height:panelH+6};
+ return {art:marks+'<g class="rack-port-guide" data-guide-position="'+(desktop?'left':'below')+'" aria-label="Ethernet port legend">'+body+'</g>',height:desktop?0:panelH+6,leftInset};
 }
 function renderWiring(plan){
  const endpoint=p=>'<span class="wire-end"><strong>'+esc(p.device)+'</strong><small>'+esc(p.jack)+'</small></span>';
@@ -935,5 +942,6 @@ const layoutObserver=new ResizeObserver(scheduleAlignment);layoutObserver.observ
 new MutationObserver(scheduleAlignment).observe(list,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});window.addEventListener('resize',scheduleAlignment);alignBOM();
 }
 if(document.documentElement.classList.contains('restoring-scroll')){const restore=()=>{if(!document.documentElement.classList.contains('restoring-scroll'))return;requestAnimationFrame(()=>{requestAnimationFrame(()=>{window.scrollTo({top:window.__mhlRestore?.y||0,behavior:'instant'});document.documentElement.classList.remove('restoring-scroll');history.scrollRestoration='auto'})})};Promise.race([initialLoad,new Promise(resolve=>setTimeout(resolve,1600))]).then(restore,restore)}
+rackDesktop?.addEventListener('change',draw);
 window.addEventListener('hashchange',loadLink);api('theme').then(x=>{themeCurrent=x.colors||{};applyTheme(themeCurrent)}).catch(()=>{});api('prices').then(x=>prices=x).catch(()=>{});
 </script></body></html>

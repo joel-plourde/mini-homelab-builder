@@ -88,6 +88,23 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
   assert.equal(await page.locator('[data-external="ups"]').count(),phase===4?1:0);
  }
  assert.ok(await page.locator('[data-external="ups"] img').evaluate(i=>i.complete&&i.naturalWidth>0));
+ for(const phase of [-1,1,2,3,4]){
+  await page.locator('[data-phase="'+phase+'"]').click();
+  const plan=page.locator('#rack-ports');
+  assert.equal(await plan.locator('[data-rack-port-role]').count(),phase===-1?2:{1:4,2:5,3:8,4:10}[phase]);
+  const beside=page.locator('#rack-companions');
+  assert.equal(await beside.locator('[data-rack-companion="gt"]').count(),phase>=2?1:0);
+  assert.equal(await beside.locator('[data-rack-companion="ups"]').count(),phase===4?1:0);
+  if(phase>=2){
+   await page.waitForFunction(()=>[...document.querySelectorAll('#rack-companions img')].every(i=>i.complete&&i.naturalWidth>0));
+   const stage=await page.locator('#stage').boundingBox(),rail=await beside.boundingBox();
+   assert.ok(stage&&rail,'Rack companion artwork visible');
+   if(width>610){assert.ok(rail.x>=stage.x+stage.width-1&&rail.x-stage.x-stage.width<=12);assert.ok(Math.abs(rail.y-stage.y)<2);}
+   else{assert.ok(rail.y>=stage.y+stage.height-1&&rail.y-stage.y-stage.height<=12);assert.ok(Math.abs(rail.x-stage.x)<2);}
+   assert.equal(await page.locator('.panel.visual #rack-companions').count(),1);
+  }
+ }
+ if(width===390||width===1440)await page.locator('#rack-layout').screenshot({path:'test-results/rack-phase-4-'+width+'.png'});
  if(width===390||width===1440){await wiring.screenshot({path:'test-results/wiring-'+width+'.png'});await page.locator('.external-infra').screenshot({path:'test-results/bench-'+width+'.png'});await page.locator('#notes').screenshot({path:'test-results/checklist-'+width+'.png'});}
  await wiring.locator('summary').click();assert.equal(await wiring.getAttribute('open'),null);
  if(width===1440||width===390){await page.evaluate(()=>window.scrollTo(0,Math.min(900,document.documentElement.scrollHeight-innerHeight)));const before=await page.evaluate(()=>window.scrollY);await page.reload();await page.waitForFunction(()=>!document.documentElement.classList.contains('restoring-scroll')&&document.querySelector('#stage svg'));await page.waitForFunction(y=>Math.abs(window.scrollY-y)<8,before);assert.ok(Math.abs(await page.evaluate(()=>window.scrollY)-before)<8,'Reload restores position');}assert.deepEqual(errors,[],'Browser errors at '+width);await page.close();

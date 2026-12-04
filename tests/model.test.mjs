@@ -83,6 +83,22 @@ test('phase wiring uses one role-color map and shows exact endpoint progression'
   assert.equal(!!plan.routes.find(r=>r.role==='wifi'),phase===4);
  }
  assert.equal(a.networkPlan().routes.filter(r=>r.role==='wifi').length,2);
- assert.match(a.el('rack-external-links').innerHTML,/bench-ups/);
+ assert.match(a.el('rack-companions').innerHTML,/data-rack-companion="ups"/);
  a.setQty('patch',0);assert.doesNotMatch(a.el('cabling-routes').innerHTML,/Patch panel/);
+});
+
+test('main rack contains PNG-free SVG hardware art and a small phase-specific port map',()=>{
+ const a=fixture();
+ for(const p of [-1,1,2,3,4]){
+  a.preset(p);const across=a.el('rack-companions'),ports=a.el('rack-ports');
+  assert.equal(across.hidden,p<2);
+  assert.equal(across.innerHTML.includes('data-rack-companion="gt"'),p>=2);
+  assert.equal(across.innerHTML.includes('data-rack-companion="ups"'),p===4);
+  if(p>=2)assert.match(across.innerHTML,/data:image\/svg\+xml,/);
+  assert.equal(ports.hidden,false);
+  assert.equal((ports.innerHTML.match(/data-rack-port-role=/g)||[]).length,p===-1?2:{1:4,2:5,3:8,4:10}[p]);
+ }
+ assert.match(a.el('external-bench').innerHTML,/data-external="gt"/);
+ assert.match(a.el('external-bench').innerHTML,/data-external="ups"/);
+ assert.match(a.el('port-plan').innerHTML,/Switch port allocation/);
 });

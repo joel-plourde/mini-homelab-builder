@@ -92,8 +92,24 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
  assert.ok(await page.locator('[data-external="ups"] img').evaluate(i=>i.complete&&i.naturalWidth>0));
  for(const phase of [-1,1,2,3,4]){
   await page.locator('[data-phase="'+phase+'"]').click();
-  const plan=page.locator('#rack-ports');
-  assert.equal(await plan.locator('[data-rack-port-role]').count(),phase===-1?2:{1:4,2:5,3:8,4:10}[phase]);
+  const diagram=page.locator('#stage svg');
+  assert.equal(await diagram.locator('[data-port-callout]').count(),phase===-1?1:{1:4,2:5,3:5,4:6}[phase]);
+  assert.ok(await diagram.locator('[data-port-callout]').evaluateAll(els=>els.every(el=>{
+   const target=el.ownerSVGElement.querySelector('[data-port="'+el.dataset.portCallout+'"]'),line=el.querySelector('path'),start=line?.getAttribute('d')?.match(/^M([\d.]+) ([\d.]+)/);
+   return target&&start&&Math.abs(Number(start[1])-(Number(target.getAttribute('x'))+Number(target.getAttribute('width'))/2))<=1&&Math.abs(Number(start[2])-(Number(target.getAttribute('y'))+Number(target.getAttribute('height'))))<=2;
+  })));
+  if(phase>0){
+   await page.locator('[data-view="rear"]').click();
+   const adapters=diagram.locator('[data-mounted-adapter]');
+   assert.ok(await adapters.count()>0);
+   assert.ok(await adapters.evaluateAll(els=>els.every(a=>{
+    const port=a.querySelector('[data-port]'),enclosure=a.querySelector('rect'),shelf=a.closest('[data-drag]').querySelector('rect');
+    if(!port||!enclosure||!shelf)return false;
+    const p=port.getBBox(),b=enclosure.getBBox(),s=shelf.getBBox();
+    return p.x>=b.x&&p.x+p.width<=b.x+b.width&&p.y>=b.y&&p.y+p.height<=b.y+b.height&&p.x>=s.x&&p.x+p.width<=s.x+s.width;
+   })));
+   await page.locator('[data-view="front"]').click();
+  }
   const beside=page.locator('#rack-companions');
   assert.equal(await beside.locator('[data-rack-companion="gt"]').count(),phase>=2?1:0);
   assert.equal(await beside.locator('[data-rack-companion="ups"]').count(),phase===4?1:0);
@@ -106,7 +122,13 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
    assert.equal(await page.locator('.panel.visual #rack-companions').count(),1);
   }
  }
- if(width===390||width===1440)await capture(page.locator('#rack-layout'),{path:'test-results/rack-phase-4-'+width+'.png'});
+ assert.ok(await page.locator('.bom-panel .part input,.bom-panel .part>strong').evaluateAll(es=>es.length>0&&es.every(e=>getComputedStyle(e).textAlign==='center')));
+ if(width===390||width===1440){
+  await capture(page.locator('#rack-layout'),{path:'test-results/rack-guide-front-'+width+'.png'});
+  await page.locator('[data-view="rear"]').click();
+  await capture(page.locator('#rack-layout'),{path:'test-results/rack-guide-rear-'+width+'.png'});
+  await page.locator('[data-view="front"]').click();
+ }
  if(width===390||width===1440){await capture(wiring,{path:'test-results/wiring-'+width+'.png'});await capture(page.locator('.external-infra'),{path:'test-results/bench-'+width+'.png'});await capture(page.locator('#notes'),{path:'test-results/checklist-'+width+'.png'});}
  await wiring.locator('summary').click();assert.equal(await wiring.getAttribute('open'),null);
  if(width===1440||width===390){await page.evaluate(()=>window.scrollTo(0,Math.min(900,document.documentElement.scrollHeight-innerHeight)));const before=await page.evaluate(()=>window.scrollY);await page.reload();await page.waitForFunction(()=>!document.documentElement.classList.contains('restoring-scroll')&&document.querySelector('#stage svg'));await page.waitForFunction(y=>Math.abs(window.scrollY-y)<8,before);assert.ok(Math.abs(await page.evaluate(()=>window.scrollY)-before)<8,'Reload restores position');}assert.deepEqual(errors,[],'Browser errors at '+width);await page.close();

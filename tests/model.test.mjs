@@ -87,16 +87,17 @@ test('phase wiring uses one role-color map and shows exact endpoint progression'
  a.setQty('patch',0);assert.doesNotMatch(a.el('cabling-routes').innerHTML,/Patch panel/);
 });
 
-test('main rack contains PNG-free SVG hardware art and a small phase-specific port map',()=>{
+test('main rack contains external artwork and phase-specific Ethernet leaders',()=>{
  const a=fixture();
  for(const p of [-1,1,2,3,4]){
-  a.preset(p);const across=a.el('rack-companions'),ports=a.el('rack-ports');
+  a.preset(p);const across=a.el('rack-companions'),diagram=a.el('stage').innerHTML;
   assert.equal(across.hidden,p<2);
   assert.equal(across.innerHTML.includes('data-rack-companion="gt"'),p>=2);
   assert.equal(across.innerHTML.includes('data-rack-companion="ups"'),p===4);
   if(p>=2)assert.match(across.innerHTML,/data:image\/svg\+xml,/);
-  assert.equal(ports.hidden,false);
-  assert.equal((ports.innerHTML.match(/data-rack-port-role=/g)||[]).length,p===-1?2:{1:4,2:5,3:8,4:10}[p]);
+  assert.equal((diagram.match(/data-port-callout=/g)||[]).length,p===-1?1:{1:4,2:5,3:5,4:6}[p]);
+  for(const [,key] of diagram.matchAll(/data-port-callout="([^"]+)"/g))assert.ok(diagram.includes('data-port="'+key+'"'));
+  if(p>=1){a.setView('rear');const rear=a.el('stage').innerHTML;assert.match(rear,/data-mounted-adapter="g6-0"[\s\S]*?data-port="g6-0-ethernet"/);a.setView('front');}
  }
  assert.match(a.el('external-bench').innerHTML,/data-external="gt"/);
  assert.match(a.el('external-bench').innerHTML,/data-external="ups"/);

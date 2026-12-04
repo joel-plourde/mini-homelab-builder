@@ -105,8 +105,13 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
     const unitMarks=[...svg.querySelectorAll('text')].filter(t=>/^[0-9]+U$/.test(t.textContent)).map(t=>t.getBoundingClientRect());
     const notes=[...el.querySelectorAll('text')].map(t=>t.getBoundingClientRect());
     const collides=notes.some(n=>unitMarks.some(u=>n.bottom>u.top&&u.bottom>n.top&&n.right+4>u.left));
-    const bounds=el.getBBox();
-    return {clear:l.right+8<r.left&&!collides&&bounds.y<60&&bounds.height<200,collides,y:bounds.y,height:bounds.height,rackGap:r.left-l.right};
+    const bounds=el.getBBox(),labels=[...svg.querySelectorAll('text')];
+    const heading=labels.find(t=>t.textContent==='PORT GUIDE'),technical=labels.find(t=>t.textContent.startsWith('TECHNICAL ELEVATION')),platform=labels.find(t=>t.textContent==='10-INCH PLATFORM');
+    const fontProps=['fontSize','fontFamily','fontWeight','fontStyle'];
+    const aligned=[technical,platform].every(t=>heading.getAttribute('y')===t.getAttribute('y')&&fontProps.every(p=>getComputedStyle(heading)[p]===getComputedStyle(t)[p]));
+    const rows=[...el.querySelectorAll('[data-port-key]')].map(e=>Number(e.querySelector('text').getAttribute('y'))),step=rows.slice(1).map((y,i)=>y-rows[i]);
+    const leftInset=bounds.x-svg.viewBox.baseVal.x;
+    return {clear:l.right+8<r.left&&!collides&&aligned&&leftInset>=6&&leftInset<=12&&step.every(n=>n>=39&&n<=41)&&bounds.height<270,collides,aligned,leftInset,step,height:bounds.height,rackGap:r.left-l.right};
    },desktop);
    assert.ok(geometry.clear,'Legend geometry at '+width+'px Phase '+phase+': '+JSON.stringify(geometry));
   }

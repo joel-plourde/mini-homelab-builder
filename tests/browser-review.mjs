@@ -8,7 +8,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const url='http://127.0.0.1:'+server.address().port;
 let browser;
 try{
-browser=await chromium.launch({headless:true});mkdirSync('test-results',{recursive:true});
+browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});mkdirSync('test-results',{recursive:true});
 for(const [width,height] of [[1440,900],[1920,1080],[390,844],[360,800]]){
  const page=await browser.newPage({viewport:{width,height}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -75,6 +75,21 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
  await page.locator('[data-phase="-1"]').click();assert.match(await page.locator('#topology').innerText(),/Virtual lab/);assert.equal(await page.locator('.poc-canvas').count(),1);assert.equal(await page.locator('.bench-device').count(),1);assert.match(await page.locator('#cluster-description').innerText(),/Virtual proof of concept/);await page.screenshot({path:'test-results/poc-'+width+'.png',fullPage:true});
  await page.locator('[data-phase="3"]').click();assert.equal(await page.locator('.port-cell.assigned').count(),8);
  await page.locator('[data-phase="4"]').click();assert.equal(await page.locator('.port-cell.assigned').count(),10);
+ const wiring=page.locator('#cabling-view');assert.equal(await wiring.getAttribute('open'),null);
+ await wiring.locator('summary').click();assert.ok(await page.locator('.wire-runs').isVisible());
+ assert.equal(await page.locator('.wire-run').count(),11);
+ assert.ok(await page.locator('.wire-run[data-wire-role="nas"]').isVisible());
+ assert.ok(await page.locator('.wire-run').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+1)));
+ const check=page.locator('#notes input[type="checkbox"]').first();await check.check();assert.ok(await check.isChecked());
+ await page.locator('[data-view="rear"]').click();assert.ok(await page.locator('#stage [data-port="g6-0-ethernet"]').count());
+ await page.locator('[data-view="front"]').click();assert.ok(await page.locator('#stage [data-port="router-ether1"]').count());
+ for(const phase of [2,3,4]){
+  await page.locator('[data-phase="'+phase+'"]').click();assert.ok(await page.locator('[data-external="gt"] img').evaluate(i=>i.complete&&i.naturalWidth>0));
+  assert.equal(await page.locator('[data-external="ups"]').count(),phase===4?1:0);
+ }
+ assert.ok(await page.locator('[data-external="ups"] img').evaluate(i=>i.complete&&i.naturalWidth>0));
+ if(width===390||width===1440){await wiring.screenshot({path:'test-results/wiring-'+width+'.png'});await page.locator('.external-infra').screenshot({path:'test-results/bench-'+width+'.png'});await page.locator('#notes').screenshot({path:'test-results/checklist-'+width+'.png'});}
+ await wiring.locator('summary').click();assert.equal(await wiring.getAttribute('open'),null);
  if(width===1440||width===390){await page.evaluate(()=>window.scrollTo(0,Math.min(900,document.documentElement.scrollHeight-innerHeight)));const before=await page.evaluate(()=>window.scrollY);await page.reload();await page.waitForFunction(()=>!document.documentElement.classList.contains('restoring-scroll')&&document.querySelector('#stage svg'));await page.waitForFunction(y=>Math.abs(window.scrollY-y)<8,before);assert.ok(Math.abs(await page.evaluate(()=>window.scrollY)-before)<8,'Reload restores position');}assert.deepEqual(errors,[],'Browser errors at '+width);await page.close();
  console.log('PASS '+width+' × '+height);
 }

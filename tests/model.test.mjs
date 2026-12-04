@@ -11,7 +11,7 @@ const doc={getElementById(id){assert.ok(map.has(id),'Missing static element '+id
 const source=js.slice(0,js.lastIndexOf('render();const initialLoad=loadLink();'));
 return new Function('document','window','location','confirm',source+'\nreturn {render,preset,setQty,setISP,networkPlan,warnings,used,capacity,sum,mounts,moveMount,reorderMount,draw,decisionRecords,renderDecisions,filter(v){decisionFilter=v},decisionLayout(v){decisionView=v},category(v){decisionCategory=v},setView(v){view=v;draw()},el:$,refreshAccess,access(a,e,id,rev){admin=a;editVerified=e;activeId=id;revision=rev;refreshAccess()}};')(doc,{addEventListener(){}},{hash:'',origin:'https://example.test',pathname:'/'},()=>true)}
 test('initial reference build and all ten switch ports',()=>{let a=fixture();a.render();assert.equal(a.used(),7);assert.equal(a.capacity(),8);assert.equal(a.networkPlan().ports.filter(x=>x.assigned).length,10);assert.equal(a.networkPlan().overflow.length,0);assert.match(a.el('topology').innerHTML,/Talos cluster/);assert.match(a.el('notes').innerHTML,/fit-admonition blocking/)});
-test('phase 1 and phase 2 reference configurations',()=>{let a=fixture();a.preset(-1);assert.equal(a.sum(),0);assert.match(a.el('topology').innerHTML,/Virtual lab/);a.preset(1);assert.equal(a.used(),5);assert.equal(a.networkPlan().ports.filter(x=>x.assigned).length,4)});
+test('phase 1 and phase 2 reference configurations',()=>{let a=fixture();a.preset(-1);assert.equal(a.sum(),0);assert.match(a.el('topology').innerHTML,/Virtual lab/);a.preset(1);assert.equal(a.used(),4);assert.equal(a.networkPlan().ports.filter(x=>x.assigned).length,4)});
 test('rack and switch capacity overflow is reported',()=>{let a=fixture();a.preset(3);a.setQty('g9',10);assert.ok(a.used()>a.capacity());assert.ok(a.networkPlan().overflow.length);assert.match(a.el('port-plan').innerHTML,/Unassigned/);assert.ok(a.warnings().some(x=>x.includes('capacity exceeded')))});
 test('front, rear, side and rack reordering',()=>{let a=fixture();a.preset(3);for(const view of ['front','rear','side']){a.setView(view);assert.match(a.el('stage').innerHTML,/rack-canvas/)}let key=a.mounts()[0].key;a.moveMount(key,1);assert.equal(a.mounts()[1].key,key)});
 test('architecture records filter and search',()=>{let a=fixture();assert.equal(a.decisionRecords.length,30);assert.equal(new Set(a.decisionRecords.map(x=>x.id)).size,30);a.filter('open');a.renderDecisions();assert.match(a.el('decisions').innerHTML,/Third-party OS/);assert.doesNotMatch(a.el('decisions').innerHTML,/HP Mini chassis/);a.filter('all');a.el('decision-search').value='ECC';a.renderDecisions();assert.match(a.el('decisions').innerHTML,/Verify active ECC memory on the UGREEN DXP4800 GT NAS/);assert.doesNotMatch(a.el('decisions').innerHTML,/WLED health lighting/)});
@@ -32,7 +32,7 @@ test('Kubernetes identity reflects phase and compute',()=>{let a=fixture();a.pre
 
 test('BOM describes both distinct parts and unit counts',()=>{let a=fixture();a.preset(3);assert.match(a.el('bom-list-count').textContent,/component types · \d+ units/);assert.match(html,/aria-label="Scrollable hardware components"/)});
 
-test('foundation excludes storage and UPS; NAS and HA precede UPS upgrades',()=>{let a=fixture();a.preset(1);assert.ok(!a.networkPlan().nas);assert.doesNotMatch(a.el('stage').innerHTML,/1500 VA|EXTERNAL \/ 0U/);assert.match(a.el('phase-caption').textContent,/no NAS or UPS/);const base=a.sum();a.preset(2);assert.ok(a.networkPlan().nas);assert.doesNotMatch(a.el('external-bench').innerHTML,/1500 VA/);assert.equal(a.networkPlan().ports.filter(x=>x.assigned).length,5);assert.equal(a.used(),5);assert.ok(a.sum()>base);a.preset(3);assert.equal(a.used(),7);assert.ok(a.networkPlan().nas);assert.doesNotMatch(a.el('external-bench').innerHTML,/1500 VA/)});
+test('foundation excludes storage and UPS; NAS and HA precede UPS upgrades',()=>{let a=fixture();a.preset(1);assert.ok(!a.networkPlan().nas);assert.doesNotMatch(a.el('stage').innerHTML,/1500 VA|EXTERNAL \/ 0U/);assert.match(a.el('phase-caption').textContent,/no NAS or UPS/);const base=a.sum();a.preset(2);assert.ok(a.networkPlan().nas);assert.doesNotMatch(a.el('external-bench').innerHTML,/1500 VA/);assert.equal(a.networkPlan().ports.filter(x=>x.assigned).length,5);assert.equal(a.used(),4);assert.ok(a.sum()>base);a.preset(3);assert.equal(a.used(),7);assert.ok(a.networkPlan().nas);assert.doesNotMatch(a.el('external-bench').innerHTML,/1500 VA/)});
 
 test('rack category stays expanded for every physical preset',()=>{let a=fixture();for(const phase of [1,2,3,4]){a.preset(phase);assert.match(a.el('parts').innerHTML,/data-group="Rack" open/)}a.preset(-1);assert.doesNotMatch(a.el('parts').innerHTML,/data-group="Rack"/)});
 
@@ -60,3 +60,29 @@ test('finish swatches and external device icons preserve original art',()=>{asse
 test('polished AI and ISP artwork and ADR default filtering',()=>{let a=fixture();assert.match(html,/<details class="ai-architecture" open>/);assert.match(html,/data-tech="Codex"/);assert.match(html,/class="kicker wan-heading"/);assert.equal((html.match(/class="finish-label"/g)||[]).length,3);a.renderDecisions();assert.doesNotMatch(a.el('decisions').innerHTML,/data-lane="rejected"/);assert.equal(a.el('adr-visible-count').textContent,'24 of 30 records');a.filter('rejected');a.renderDecisions();assert.equal(a.el('adr-visible-count').textContent,'6 of 30 records');a.setISP('videotron');assert.match(a.el('topology').innerHTML,/isp-mark/)});
 
 test('platform tooling is sourced from roadmap and logo treatments are distinct',()=>{for(const x of ['GitHub Actions','Task','OpenTofu','Infracost'])assert.ok(html.includes('data-tech="'+x+'"'),x);assert.match(html,/Cloud POCs \/ infrastructure as code \(post Phase 3\)/);assert.match(html,/Videotron_2017_logo\.png/);assert.match(html,/\.linked \.kicker\.wan-heading:before\{content:none/);const a=fixture();a.preset(3);a.setISP('videotron');assert.match(a.el('topology').innerHTML,/videotron-wordmark/);const mac=decodeURIComponent(a.el('external-bench').innerHTML.match(/data-external="mac"[\s\S]*?src="data:image\/svg\+xml,([^"]+)"/)[1]);assert.match(mac,/mac-shell/);assert.match(mac,/id="mac-intake"/);assert.doesNotMatch(mac,/matrix\(/);assert.doesNotMatch(mac,/M193\.0 111\.0v3/)});
+
+test('phase wiring uses one role-color map and shows exact endpoint progression',()=>{
+ const a=fixture();a.preset(-1);
+ let plan=a.networkPlan();
+ assert.deepEqual(plan.routes.map(r=>r.role),['wan']);
+ assert.match(a.el('port-plan').innerHTML,/LAN 4/);
+ assert.match(a.el('stage').innerHTML,/data-port="mac-ethernet"/);
+ a.setISP('bell');assert.match(a.el('cabling-routes').innerHTML,/Giga Hub 2.0/);
+ for(const phase of [1,2,3,4]){
+  a.preset(phase);plan=a.networkPlan();
+  assert.deepEqual(plan.routes.find(r=>r.role==='uplink').via.map(p=>p.jack),['SFP+ 1','SFP+ 1']);
+  const gaming=plan.routes.find(r=>r.label==='Gaming PC run');
+  assert.deepEqual(gaming.via.map(p=>p.key),['switch-5','patch-2','gaming-ethernet']);
+  assert.equal(new Set(plan.routes.flatMap(r=>r.via.map(p=>p.key))).size,plan.routes.flatMap(r=>r.via).length);
+  assert.match(a.el('stage').innerHTML,/data-port="router-ether1"/);
+  assert.match(a.el('stage').innerHTML,/data-port="patch-2"/);
+  assert.doesNotMatch(a.el('parts').innerHTML,/HDMI capture/);
+  assert.equal(a.mounts().filter(x=>x.id==='blank').length,1);
+  assert.match(a.el('notes').innerHTML,/SESSION CHECKLIST/);
+  assert.equal(!!plan.routes.find(r=>r.role==='nas'),phase>=2);
+  assert.equal(!!plan.routes.find(r=>r.role==='wifi'),phase===4);
+ }
+ assert.equal(a.networkPlan().routes.filter(r=>r.role==='wifi').length,2);
+ assert.match(a.el('rack-external-links').innerHTML,/bench-ups/);
+ a.setQty('patch',0);assert.doesNotMatch(a.el('cabling-routes').innerHTML,/Patch panel/);
+});

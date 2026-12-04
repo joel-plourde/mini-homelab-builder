@@ -12,7 +12,11 @@ Only the private owner URL can create a saved build or administer the theme. A b
 
 ## Reference phases
 
-POC (Mac Studio), foundation (rack and one node, no NAS or UPS), optional protected storage milestone (2.5), and final HA cluster (3). Bell Fibe and Vidéotron Helix are example WAN scenarios; availability is not address-verified.
+Phase 1 POC (Mac Studio), Phase 1 first iteration (rack and one node), Phase 2 (external NAS), Phase 3 (HA with NAS) and Phase 4 (external UPS and outdoor Wi-Fi). Start with one optional 1U vented cover, or leave the space open; it is not a device clearance requirement.
+
+Networking shows planned Ethernet port assignments. Open **Physical cabling** to trace endpoint-to-endpoint patching for the selected preset; the view is closed on load. Wiring follows a 2.5 GbE WAN port on the RB5009 and a 10 GbE SFP+ DAC to the CRS310, leaving the second switch SFP+ cage for the NAS. The patch panel is passive. Bell Fibe and Vidéotron Helix are example WAN scenarios; availability is not address-verified. Assembly checkmarks are session-only.
+
+Port references: [RB5009 specifications](https://mikrotik.com/product/rb5009ug_s_in), [CRS310 specifications](https://mikrotik.com/product/crs310_8g_2s_in), [Vidéotron Helix gateway ports](https://www.videotron.com/en/support/internet/equipment/helix-fi-gateway-led-lights), [DeskPi 1U vented cover](https://wiki.deskpi.com/rackmate/accessories/dp-0045-1u-venting-blank-panel/).
 
 Kubernetes icon: [CNCF artwork](https://github.com/cncf/artwork/tree/main/projects/kubernetes).
 

@@ -734,7 +734,7 @@ function elevationPortGuide(plan,W,y,desktop=false){
  const guideX=22,guideW=W-44,columns=2,columnW=guideW/columns,rows=Math.ceil(roles.length/columns),panelH=39+rows*42;
  const leftInset=desktop?112:0,leftX=-94,leftY=52;
  let marks='',body=desktop
-   ?label(leftX,leftY,'ETHERNET PORT GUIDE',10,'#9bb2b4','font-weight="650" letter-spacing=".8"')
+   ?label(leftX,leftY,'PORT GUIDE',10,'#9bb2b4','font-weight="650" letter-spacing=".8"')
    :box(guideX,y,guideW,panelH,'#122022','#466265',8)+label(guideX+15,y+23,'ETHERNET PORT GUIDE',18,'#d3e2e3','font-weight="650" letter-spacing="1.1"')+label(W-guideX-12,y+23,'PLANNED LINKS',13,'#a2b7bb','text-anchor="end" letter-spacing=".45"');
  const badge=(x,y,t,color,r,size)=>dot(x,y,r,'#142021',color)+label(x,y+4,t,size,color,'text-anchor="middle" font-weight="750"');
  for(const [i,role] of roles.entries()){

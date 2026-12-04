@@ -99,13 +99,16 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
    const desktop=width>=951;
    assert.equal(await legend.getAttribute('data-guide-position'),desktop?'left':'below');
    if(desktop) assert.equal(await legend.locator(':scope > rect').count(),0);
-   assert.ok(await legend.evaluate((el,atLeft)=>{
-    const rack=el.ownerSVGElement.querySelector('.mount-hit'),l=el.getBoundingClientRect(),r=rack.getBoundingClientRect();
-    if(!atLeft)return l.top>r.bottom;
-    const stage=el.ownerSVGElement.getBoundingClientRect();
-    const ruler=[...el.ownerSVGElement.querySelectorAll('text')].filter(t=>/^[0-9]+U$/.test(t.textContent)).map(t=>t.getBoundingClientRect().left);
-    return l.right+8<r.left&&l.right+5<Math.min(...ruler)&&l.top-stage.top<72&&l.height<Math.min(235,stage.height*.46);
-   },desktop));
+   const geometry=await legend.evaluate((el,atLeft)=>{
+    const svg=el.ownerSVGElement,rack=svg.querySelector('.mount-hit'),l=el.getBoundingClientRect(),r=rack.getBoundingClientRect();
+    if(!atLeft)return {clear:l.top>r.bottom};
+    const unitMarks=[...svg.querySelectorAll('text')].filter(t=>/^[0-9]+U$/.test(t.textContent)).map(t=>t.getBoundingClientRect());
+    const notes=[...el.querySelectorAll('text')].map(t=>t.getBoundingClientRect());
+    const collides=notes.some(n=>unitMarks.some(u=>n.bottom>u.top&&u.bottom>n.top&&n.right+4>u.left));
+    const bounds=el.getBBox();
+    return {clear:l.right+8<r.left&&!collides&&bounds.y<60&&bounds.height<200,collides,y:bounds.y,height:bounds.height,rackGap:r.left-l.right};
+   },desktop);
+   assert.ok(geometry.clear,'Legend geometry at '+width+'px Phase '+phase+': '+JSON.stringify(geometry));
   }
   assert.ok(await diagram.locator('[data-port-callout]').evaluateAll(els=>els.every(el=>{
    const target=el.ownerSVGElement.querySelector('[data-port="'+el.dataset.portCallout+'"]'),line=el.querySelector('path'),start=line?.getAttribute('d')?.match(/^M([\d.]+) ([\d.]+)/);

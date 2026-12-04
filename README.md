@@ -6,6 +6,12 @@ Independent 10-inch Kubernetes homelab planning studio. Rack visualization, comp
 
 Serve the repository root with `python3 -m http.server 8080` or enable GitHub Pages with GitHub Actions. No application build dependencies; CI runs model and Chromium regression tests.
 
+## Test locally
+
+Run the model suite with `node --test tests/model.test.mjs`. For browser tests, run `npm ci`, then either set `CHROMIUM_PATH` to a local Chrome executable or run `npx playwright install chromium --only-shell`. Run `node tests/browser-review.mjs` for the full desktop, phone, and 4K checks. Set `MHL_WRITE_SCREENSHOTS=1` to save routine screenshots; failures already capture screenshots.
+
+GitHub Actions uses runner Chrome when it can launch, with a bounded pinned Chromium fallback. Only the current main revision can publish to Pages.
+
 ## Save and share
 
 Only the private owner URL can create a saved build or administer the theme. A build-specific private edit URL can update that build. Public visitors can experiment locally and export, but cannot save to Supabase. Every saved build starts at v1; successful updates increment its revision independently of the hardware phase. Keep owner and edit links private. Share URLs are unlisted, read-only database access, not authentication.

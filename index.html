@@ -633,6 +633,18 @@ function drawRackCompanions(plan){
   return '<figure class="rack-companion" data-rack-companion="'+p.id+'"><img src="data:image/svg+xml,'+encodeURIComponent(art)+'" alt="'+esc(name)+' front elevation"><figcaption>'+esc(name)+'<small>'+model+'</small></figcaption></figure>';
  }).join('');
 }
+// Follow the visible grid, not the centered viewBox: the height cap adds side gutters.
+function alignDesktopPortGuide(){
+ if(!rackDesktop?.matches)return;
+ const stage=$('stage'),guide=stage.querySelector('.rack-port-guide[data-guide-position="left"]');
+ if(!guide)return;
+ const matrix=guide.ownerSVGElement.getScreenCTM();
+ if(!matrix?.a)return;
+ const left=stage.getBoundingClientRect().left;
+ const padding=Math.max(18,Math.min(28,stage.clientWidth*.035));
+ const offset=(left+padding-matrix.e)/matrix.a-guide.getBBox().x;
+ guide.setAttribute('transform','translate('+offset+' 0)');
+}
 function draw(){portAnchors=[];const plan=networkPlan();drawRackCompanions(plan);drawPortRoles=plan.active;drawPortJacks=Object.fromEntries(plan.routes.flatMap(r=>r.via.map(p=>[p.key,p.jack])));drawExternal();
 
 const r=rack(),cap=capacity(),m=mounts(),occ=used();$('racktitle').textContent=r?r.name:qty('mac')?'Mac Studio / POC':'No rack selected';$('rackstat').innerHTML='<strong>'+occ+'U / '+cap+'U</strong> allocated · '+Math.max(0,cap-occ)+'U free';
@@ -640,8 +652,9 @@ if(!r){$('stage').innerHTML=qty('mac')?macStudioArt():'<svg viewBox="0 0 760 350
 const u=52,shown=Math.max(cap,occ),top=54,bottom=top+shown*u,rw=view==='side'?Math.round(r.depth*u/44.45):297,W=Math.max(620,rw+295),rx=Math.round((W-rw-(view==='side'?0:145))/2),ix=rx+17,iw=rw-34,H=bottom+72;
 const pal=state.finish==='silver'?['#c5cacc','#81898c','#5d6568']:state.finish==='white'?['#e4e3dc','#b1b5b1','#777e7c']:['#525b60','#30383c','#1c2326'];
 let s='<svg class="rack-canvas" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" aria-label="'+esc(view+' rack elevation, '+occ+' of '+cap+' rack units')+'"><defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#454d51"/><stop offset="1" stop-color="#21272a"/></linearGradient><linearGradient id="nas-metal"><stop stop-color="#555f64"/><stop offset="1" stop-color="#3e474b"/></linearGradient></defs>';
-s+=label(23,24,'TECHNICAL ELEVATION / '+view.toUpperCase(),10,'#a6babb','letter-spacing="1.2"')+label(W-23,24,'10-INCH PLATFORM',10,'#82989b','text-anchor="end" letter-spacing="1"');
-s+=box(rx-11,top-15,rw+22,shown*u+30,'#0b1012','#414a4e',5)+box(rx,top-3,rw,shown*u+6,'#171e21','',2);
+const desktop=!!rackDesktop?.matches;
+s+=label(desktop?rx+rw/2:23,24,'TECHNICAL ELEVATION / '+view.toUpperCase(),10,'#a6babb','letter-spacing="1.2"'+(desktop?' text-anchor="middle"':''))+label(W-23,24,'10-INCH PLATFORM',10,'#82989b','text-anchor="end" letter-spacing="1"');
+s+=box(rx-11,top-15,rw+22,shown*u+30,'#0b1012','#414a4e',5).replace('<rect ',desktop?'<rect class="rack-outline" ':'<rect ')+box(rx,top-3,rw,shown*u+6,'#171e21','',2);
 for(let i=0;i<shown;i++){let yy=bottom-i*u;s+=ln(rx-25,yy,rx-19,yy,'#8b9a9d')+label(rx-31,yy-u/2+4,(i+1)+'U',10,'#9eafb0','text-anchor="end"')+ln(ix,yy,ix+iw,yy,'#49565a','stroke-opacity=".55" stroke-dasharray="3 5"')}
 s+=ln(rx-19,top,rx-19,bottom,'#6d7c80');
 for(let i=0;i<shown*3;i++){let yy=top+8+i*u/3;s+=box(rx+4,yy,6,6,'#0d1416','#697477',1)+box(rx+rw-10,yy,6,6,'#0d1416','#697477',1)}
@@ -653,10 +666,11 @@ for(const item of m){const y=bottom-(pos+item.p.u)*u,h=item.p.u*u;list.push({ite
 if(pos<cap){let y=bottom-cap*u,hh=(cap-pos)*u;s+=box(ix+1,y+2,iw-2,hh-4,'#1c2629','#3a494d',2)+label(ix+iw/2,y+hh/2+3,(cap-pos)+'U AVAILABLE',11,'#849a9e','text-anchor="middle" letter-spacing=".8"')}
 if(!m.some(x=>x.key===selectedMount))selectedMount=m.at(-1)?.key||'';
 for(const {item,y,h} of list){let name=labels[item.id]||item.p.name.split(' · ')[0],cls=selectedMount===item.key?' selected':'';s+='<g class="mount-hit'+cls+'" data-drag="'+item.key+'" tabindex="0" role="button" aria-label="'+esc(name)+', '+item.p.u+'U"><title>'+esc(name)+'</title>'+hardwareFace(item.p,ix,y,iw,h,item.key)+box(ix-2,y+1,iw+4,h-2,'transparent','transparent',3).replace('<rect ','<rect class="selection" ')+'</g>';if(view!=='side'){s+=ln(rx+rw+12,y+h/2,rx+rw+22,y+h/2,'#65777b')+label(rx+rw+27,y+h/2+3,name.length>24?name.slice(0,23)+'…':name,h<30?8.5:9.5,'#a9bbbc')}}
-const guide=elevationPortGuide(plan,W,bottom+65,!!rackDesktop?.matches),leftInset=guide.leftInset||0;
+const guide=elevationPortGuide(plan,W,bottom+65,desktop),leftInset=guide.leftInset||0;
 if(guide.height||leftInset)s=s.replace('viewBox="0 0 '+W+' '+H+'"','viewBox="'+(-leftInset)+' 0 '+(W+leftInset)+' '+(H+guide.height)+'"');
 s+=ln(rx-12,bottom+38,rx+rw+12,bottom+38,'#64787b')+ln(rx-12,bottom+34,rx-12,bottom+42,'#64787b')+ln(rx+rw+12,bottom+34,rx+rw+12,bottom+42,'#64787b')+label(rx+rw/2,bottom+54,view==='side'?r.depth+' mm nominal depth':'254 mm nominal mounting format',10,'#8c9fa2','text-anchor="middle"')+guide.art+'</svg>';
 $('stage').innerHTML=s;
+ alignDesktopPortGuide();
  const stage=$('stage'),parts=[...stage.querySelectorAll('[data-drag]')];let drag=null;
  const reset=()=>{for(const el of parts)el.classList.remove('dragging','drop-above','drop-below');};
  function targetAt(e){const hit=parts.find(el=>{const b=el.getBoundingClientRect();return e.clientX>=b.left-10&&e.clientX<=b.right+10&&e.clientY>=b.top&&e.clientY<=b.bottom});return hit&&hit.dataset.drag!==drag?.key?hit:null}
@@ -957,5 +971,7 @@ new MutationObserver(scheduleAlignment).observe(list,{childList:true,subtree:tru
 }
 if(document.documentElement.classList.contains('restoring-scroll')){const restore=()=>{if(!document.documentElement.classList.contains('restoring-scroll'))return;requestAnimationFrame(()=>{requestAnimationFrame(()=>{window.scrollTo({top:window.__mhlRestore?.y||0,behavior:'instant'});document.documentElement.classList.remove('restoring-scroll');history.scrollRestoration='auto'})})};Promise.race([initialLoad,new Promise(resolve=>setTimeout(resolve,1600))]).then(restore,restore)}
 rackDesktop?.addEventListener('change',draw);
+const rackGridObserver=new ResizeObserver(alignDesktopPortGuide);
+rackGridObserver.observe($('stage'));
 window.addEventListener('hashchange',loadLink);api('theme').then(x=>{themeCurrent=x.colors||{};applyTheme(themeCurrent)}).catch(()=>{});api('prices').then(x=>prices=x).catch(()=>{});
 </script></body></html>

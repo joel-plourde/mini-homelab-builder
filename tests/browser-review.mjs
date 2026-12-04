@@ -8,10 +8,30 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const url='http://127.0.0.1:'+server.address().port;
 const saveScreenshots=process.env.MHL_WRITE_SCREENSHOTS==='1';
 const capture=(target,options)=>saveScreenshots?target.screenshot(options):Promise.resolve();
+async function checkRackGuide(legend,desktop,width,phase){
+ const geometry=await legend.evaluate((el,atLeft)=>{
+    const svg=el.ownerSVGElement,rack=svg.querySelector('.mount-hit'),l=el.getBoundingClientRect(),r=rack.getBoundingClientRect();
+    if(!atLeft)return {clear:l.top>r.bottom};
+    const unitMarks=[...svg.querySelectorAll('text')].filter(t=>/^[0-9]+U$/.test(t.textContent)).map(t=>t.getBoundingClientRect());
+    const notes=[...el.querySelectorAll('text')].map(t=>t.getBoundingClientRect());
+    const collides=notes.some(n=>unitMarks.some(u=>n.bottom>u.top&&u.bottom>n.top&&n.right+4>u.left));
+    const bounds=el.getBBox(),labels=[...svg.querySelectorAll('text')];
+    const heading=labels.find(t=>t.textContent==='PORT GUIDE'),technical=labels.find(t=>t.textContent.startsWith('TECHNICAL ELEVATION')),platform=labels.find(t=>t.textContent==='10-INCH PLATFORM');
+    const fontProps=['fontSize','fontFamily','fontWeight','fontStyle'];
+    const aligned=[technical,platform].every(t=>heading.getAttribute('y')===t.getAttribute('y')&&fontProps.every(p=>getComputedStyle(heading)[p]===getComputedStyle(t)[p]));
+    const edge=svg.querySelector('.rack-outline').getBoundingClientRect(),headingBounds=technical.getBoundingClientRect();
+    const centerError=Math.abs(headingBounds.left+headingBounds.width/2-edge.left-edge.width/2);
+    const rows=[...el.querySelectorAll('[data-port-key]')].map(e=>Number(e.querySelector('text').getAttribute('y'))),step=rows.slice(1).map((y,i)=>y-rows[i]);
+    const grid=svg.closest('#stage').getBoundingClientRect(),gridGap=l.left-grid.left;
+    return {clear:l.right+8<r.left&&!collides&&aligned&&centerError<=1&&gridGap>=17&&gridGap<=29&&step.every(n=>n>=39&&n<=41)&&bounds.height<270,collides,aligned,centerError,gridGap,step,height:bounds.height,rackGap:r.left-l.right};
+   },desktop);
+ assert.ok(geometry.clear,'Legend geometry at '+width+'px Phase '+phase+': '+JSON.stringify(geometry));
+ return geometry;
+}
 let browser;
 try{
 browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});mkdirSync('test-results',{recursive:true});
-for(const [width,height] of [[1440,900],[1920,1080],[390,844],[360,800]]){
+for(const [width,height] of [[1024,768],[1440,900],[1920,1080],[390,844],[360,800]]){
  const page=await browser.newPage({viewport:{width,height}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/functions/v1/minihomelab-api',route=>{if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type,apikey','Access-Control-Allow-Methods':'POST,OPTIONS'}});let action=route.request().postDataJSON().action;return route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(action==='theme'?{colors:{}}:[])})});
@@ -99,21 +119,7 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
    const desktop=width>=951;
    assert.equal(await legend.getAttribute('data-guide-position'),desktop?'left':'below');
    if(desktop) assert.equal(await legend.locator(':scope > rect').count(),0);
-   const geometry=await legend.evaluate((el,atLeft)=>{
-    const svg=el.ownerSVGElement,rack=svg.querySelector('.mount-hit'),l=el.getBoundingClientRect(),r=rack.getBoundingClientRect();
-    if(!atLeft)return {clear:l.top>r.bottom};
-    const unitMarks=[...svg.querySelectorAll('text')].filter(t=>/^[0-9]+U$/.test(t.textContent)).map(t=>t.getBoundingClientRect());
-    const notes=[...el.querySelectorAll('text')].map(t=>t.getBoundingClientRect());
-    const collides=notes.some(n=>unitMarks.some(u=>n.bottom>u.top&&u.bottom>n.top&&n.right+4>u.left));
-    const bounds=el.getBBox(),labels=[...svg.querySelectorAll('text')];
-    const heading=labels.find(t=>t.textContent==='PORT GUIDE'),technical=labels.find(t=>t.textContent.startsWith('TECHNICAL ELEVATION')),platform=labels.find(t=>t.textContent==='10-INCH PLATFORM');
-    const fontProps=['fontSize','fontFamily','fontWeight','fontStyle'];
-    const aligned=[technical,platform].every(t=>heading.getAttribute('y')===t.getAttribute('y')&&fontProps.every(p=>getComputedStyle(heading)[p]===getComputedStyle(t)[p]));
-    const rows=[...el.querySelectorAll('[data-port-key]')].map(e=>Number(e.querySelector('text').getAttribute('y'))),step=rows.slice(1).map((y,i)=>y-rows[i]);
-    const leftInset=bounds.x-svg.viewBox.baseVal.x;
-    return {clear:l.right+8<r.left&&!collides&&aligned&&leftInset>=6&&leftInset<=12&&step.every(n=>n>=39&&n<=41)&&bounds.height<270,collides,aligned,leftInset,step,height:bounds.height,rackGap:r.left-l.right};
-   },desktop);
-   assert.ok(geometry.clear,'Legend geometry at '+width+'px Phase '+phase+': '+JSON.stringify(geometry));
+   await checkRackGuide(legend,desktop,width,phase);
   }
   assert.ok(await diagram.locator('[data-port-callout]').evaluateAll(els=>els.every(el=>{
    const target=el.ownerSVGElement.querySelector('[data-port="'+el.dataset.portCallout+'"]'),line=el.querySelector('path'),start=line?.getAttribute('d')?.match(/^M([\d.]+) ([\d.]+)/);
@@ -121,6 +127,7 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
   })));
   if(phase>0){
    await page.locator('[data-view="rear"]').click();
+   await checkRackGuide(diagram.locator('.rack-port-guide'),width>=951,width,phase+' rear');
    const adapters=diagram.locator('[data-mounted-adapter]');
    assert.ok(await adapters.count()>0);
    assert.ok(await adapters.evaluateAll(els=>els.every(a=>{
@@ -176,6 +183,7 @@ const wideStage=widePage.locator('#stage');
 for(const view of ['front','rear','side']){
  await widePage.locator('[data-view="'+view+'"]').click();
  await wideStage.locator('svg[aria-label^="'+view+' rack elevation"]').waitFor();
+ if(view!=='side')await checkRackGuide(wideStage.locator('.rack-port-guide'),true,3840,view);
  const screenshot=await wideStage.screenshot(saveScreenshots?{path:'test-results/rack-4k-'+view+'.png'}:{});
  const margins=await widePage.evaluate(async encoded=>{
   const image=new Image();

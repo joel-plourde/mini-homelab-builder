@@ -1,0 +1,7 @@
+{
+  "name": "minihomelab-ci",
+  "private": true,
+  "devDependencies": {
+    "playwright": "1.51.1"
+  }
+}

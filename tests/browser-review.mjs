@@ -6,6 +6,8 @@ const html=readFileSync(new URL('../index.html',import.meta.url));
 const server=createServer((req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(html)});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const url='http://127.0.0.1:'+server.address().port;
+const saveScreenshots=process.env.MHL_WRITE_SCREENSHOTS==='1';
+const capture=(target,options)=>saveScreenshots?target.screenshot(options):Promise.resolve();
 let browser;
 try{
 browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});mkdirSync('test-results',{recursive:true});
@@ -40,10 +42,10 @@ for(const [width,height] of [[1440,900],[1920,1080],[390,844],[360,800]]){
  assert.deepEqual(rail['preview-column'].panels.filter(p=>p.cls.startsWith('panel')).map(p=>p.cls.split(' ')[1]),['visual','appearance','external-infra','network']);
 
  if(width===1440||width===390){
-  await page.locator('.network-contained > .head').screenshot({path:'test-results/network-'+width+'.png'});
-  await page.locator('.visual').screenshot({path:'test-results/rack-panel-'+width+'.png'});
-  await page.locator('.external-infra').screenshot({path:'test-results/external-'+width+'.png'});
-  await page.locator('.software-row').screenshot({path:'test-results/software-'+width+'.png'});
+  await capture(page.locator('.network-contained > .head'),{path:'test-results/network-'+width+'.png'});
+  await capture(page.locator('.visual'),{path:'test-results/rack-panel-'+width+'.png'});
+  await capture(page.locator('.external-infra'),{path:'test-results/external-'+width+'.png'});
+  await capture(page.locator('.software-row'),{path:'test-results/software-'+width+'.png'});
  }
  const architecture=await page.locator('.software-row').evaluate(e=>{const [platform,ai]=[...e.children].map(c=>c.getBoundingClientRect()),row=e.getBoundingClientRect(),hardware=document.querySelector('.builder-top').getBoundingClientRect(),adr=document.querySelector('.decision-wide').getBoundingClientRect();return {platform:platform.toJSON(),ai:ai.toJSON(),row:row.toJSON(),hardware:hardware.toJSON(),adr:adr.toJSON()}});
  assert.ok(architecture.row.top>=architecture.hardware.bottom,'Software follows both hardware rails');
@@ -54,10 +56,10 @@ for(const [width,height] of [[1440,900],[1920,1080],[390,844],[360,800]]){
  assert.doesNotMatch(await page.locator('#stage .mount-hit').allTextContents().then(ts=>ts.join(' ')),/PRODESK|ELITE MINI|MIKROTIK|MINI PC/);
  console.log('Rail alignment PASS '+width+'px');
  const layout=await page.evaluate(()=>{let n=document.querySelector('.network-contained').getBoundingClientRect(),d=document.querySelector('.decision-wide').getBoundingClientRect(),w=document.querySelector('.workspace').getBoundingClientRect();return {overflow:document.documentElement.scrollWidth>innerWidth+1,network:n.top,records:d.top,networkBottom:n.bottom,networkWidth:n.width,previewWidth:document.querySelector('.preview-column').getBoundingClientRect().width,workspaceWidth:w.width,railsBottom:document.querySelector('.builder-top').getBoundingClientRect().bottom,last:document.querySelector('.workspace').lastElementChild.classList.contains('decision-wide')}});
- if(layout.overflow){console.error('Overflow elements:',await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(el=>el instanceof HTMLElement&&el.getBoundingClientRect().right>innerWidth+1&&getComputedStyle(el).position!=='fixed'&&!el.closest('.scroll,.parts-scroll,.stage')).slice(0,20).map(el=>({tag:el.tagName,cls:el.className,id:el.id,right:Math.round(el.getBoundingClientRect().right),width:Math.round(el.getBoundingClientRect().width)}))));await page.screenshot({path:'test-results/overflow-'+width+'.png',fullPage:true})}assert.equal(layout.overflow,false,'Horizontal page overflow at '+width);assert.ok(layout.records>=layout.networkBottom,'Records must follow topology');assert.ok(Math.abs(layout.networkWidth-layout.previewWidth)<3,'Topology matches visual column width');assert.ok(layout.last,'Records must be final workspace section');assert.ok(layout.records>=layout.railsBottom,'Records follow both rails');assert.equal(await page.locator('.bom-panel').count(),1);assert.equal(await page.locator('.bom-detail').getAttribute('open'),null);await page.locator('.bom-detail summary').click();assert.ok(await page.locator('#sheet table').isVisible());await page.locator('.bom-detail summary').click();
+ if(layout.overflow){console.error('Overflow elements:',await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(el=>el instanceof HTMLElement&&el.getBoundingClientRect().right>innerWidth+1&&getComputedStyle(el).position!=='fixed'&&!el.closest('.scroll,.parts-scroll,.stage')).slice(0,20).map(el=>({tag:el.tagName,cls:el.className,id:el.id,right:Math.round(el.getBoundingClientRect().right),width:Math.round(el.getBoundingClientRect().width)}))));await capture(page,{path:'test-results/overflow-'+width+'.png',fullPage:true})}assert.equal(layout.overflow,false,'Horizontal page overflow at '+width);assert.ok(layout.records>=layout.networkBottom,'Records must follow topology');assert.ok(Math.abs(layout.networkWidth-layout.previewWidth)<3,'Topology matches visual column width');assert.ok(layout.last,'Records must be final workspace section');assert.ok(layout.records>=layout.railsBottom,'Records follow both rails');assert.equal(await page.locator('.bom-panel').count(),1);assert.equal(await page.locator('.bom-detail').getAttribute('open'),null);await page.locator('.bom-detail summary').click();assert.ok(await page.locator('#sheet table').isVisible());await page.locator('.bom-detail summary').click();
  assert.equal(await page.locator('.adr-lane').count(),3);assert.equal(await page.locator('.adr').count(),24);assert.equal(await page.locator('[data-lane="rejected"]').count(),0);await page.locator('[data-filter="open"]').click();assert.equal(await page.locator('.adr').count(),8);assert.equal(await page.locator('#adr-visible-count').innerText(),'8 of 30 records');
  await page.getByRole('searchbox',{name:'Search decisions'}).fill('ECC');assert.equal(await page.locator('.adr').count(),1);assert.equal(await page.locator('.adr-lane').count(),1);assert.equal(await page.locator('.adr').getAttribute('data-category'),'Storage');await page.locator('[data-adr-view="categories"]').click();assert.equal(await page.locator('.adr-group').count(),1);assert.equal(await page.locator('.adr-group').getAttribute('data-category'),'Storage');await page.locator('[data-adr-view="board"]').click();
- await page.getByRole('searchbox',{name:'Search decisions'}).fill('');await page.getByRole('button',{name:'All',exact:true}).click();assert.equal(await page.locator('.adr').count(),30);assert.equal(await page.locator('.adr-lane').count(),4);await page.locator('[data-adr-category="Storage"]').click();assert.ok(await page.locator('.adr').count()>0);assert.ok(await page.locator('.adr').evaluateAll(els=>els.every(e=>e.dataset.category==='Storage')));const card=page.locator('.adr-card').first();await card.locator('summary').click();assert.ok(await card.locator('.adr-outcome').isVisible());assert.equal(await card.locator('summary').innerText(),await card.locator('h3').innerText());if(width===390||width===1440)await page.locator('.decision-panel').screenshot({path:'test-results/adr-'+width+'.png'});await card.locator('summary').click();await page.locator('[data-adr-category="all"]').click();await page.locator('[data-adr-status="open"]').click();assert.equal(await page.locator('.adr').count(),8);await page.locator('[data-adr-status="open"]').click();assert.equal(await page.locator('.adr').count(),24);await page.locator('[data-adr-status="rejected"]').click();assert.equal(await page.locator('.adr').count(),6);await page.locator('[data-filter="active"]').click();assert.equal(await page.locator('.finish-color').count(),3);assert.ok(await page.locator('.finish-color').evaluateAll(es=>es.every(e=>Math.abs(e.getBoundingClientRect().width-e.getBoundingClientRect().height)<1)));assert.equal(await page.locator('.bench-device-icon').count(),3);
+ await page.getByRole('searchbox',{name:'Search decisions'}).fill('');await page.getByRole('button',{name:'All',exact:true}).click();assert.equal(await page.locator('.adr').count(),30);assert.equal(await page.locator('.adr-lane').count(),4);await page.locator('[data-adr-category="Storage"]').click();assert.ok(await page.locator('.adr').count()>0);assert.ok(await page.locator('.adr').evaluateAll(els=>els.every(e=>e.dataset.category==='Storage')));const card=page.locator('.adr-card').first();await card.locator('summary').click();assert.ok(await card.locator('.adr-outcome').isVisible());assert.equal(await card.locator('summary').innerText(),await card.locator('h3').innerText());if(width===390||width===1440)await capture(page.locator('.decision-panel'),{path:'test-results/adr-'+width+'.png'});await card.locator('summary').click();await page.locator('[data-adr-category="all"]').click();await page.locator('[data-adr-status="open"]').click();assert.equal(await page.locator('.adr').count(),8);await page.locator('[data-adr-status="open"]').click();assert.equal(await page.locator('.adr').count(),24);await page.locator('[data-adr-status="rejected"]').click();assert.equal(await page.locator('.adr').count(),6);await page.locator('[data-filter="active"]').click();assert.equal(await page.locator('.finish-color').count(),3);assert.ok(await page.locator('.finish-color').evaluateAll(es=>es.every(e=>Math.abs(e.getBoundingClientRect().width-e.getBoundingClientRect().height)<1)));assert.equal(await page.locator('.bench-device-icon').count(),3);
  await page.locator('[data-view="rear"]').click();assert.match(await page.locator('#stage').innerHTML(),/REAR/);
  await page.locator('[data-view="front"]').click();
  if(await page.locator('#stage .mount-hit[data-drag="patch-0"]').count()&&await page.locator('#stage [data-drag="router-0"]').count()&&!(await page.locator('#rack-controls').count())){
@@ -69,10 +71,10 @@ for(const [width,height] of [[1440,900],[1920,1080],[390,844],[360,800]]){
    await page.locator('#stage [data-drag="patch-0"]').focus();await page.keyboard.press('ArrowDown');assert.deepEqual(await order(),before,'Keyboard reordering restores the order');
  }
 await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.equal(await page.locator('[data-finish="silver"]').getAttribute('aria-pressed'),'true');await page.locator('[data-finish="black"]').click();
- await page.screenshot({path:'test-results/studio-'+width+'.png',fullPage:true});
+ await capture(page,{path:'test-results/studio-'+width+'.png',fullPage:true});
  page.on('dialog',d=>d.accept());await page.locator('[data-phase="1"]').click();assert.match(await page.locator('#phase-caption').innerText(),/no NAS or UPS/);assert.equal(await page.locator('.port-cell.assigned').count(),4);assert.equal(await page.locator('#parts details[data-group="Rack"]').getAttribute('open'),'');assert.doesNotMatch(await page.locator('#external-bench').innerHTML(),/1500 VA/);
  await page.locator('[data-phase="2"]').click();assert.doesNotMatch(await page.locator('#external-bench').innerHTML(),/1500 VA/);assert.equal(await page.locator('.port-cell.assigned').count(),5);
- await page.locator('[data-phase="-1"]').click();assert.match(await page.locator('#topology').innerText(),/Virtual lab/);assert.equal(await page.locator('.poc-canvas').count(),1);assert.equal(await page.locator('.bench-device').count(),1);assert.match(await page.locator('#cluster-description').innerText(),/Virtual proof of concept/);await page.screenshot({path:'test-results/poc-'+width+'.png',fullPage:true});
+ await page.locator('[data-phase="-1"]').click();assert.match(await page.locator('#topology').innerText(),/Virtual lab/);assert.equal(await page.locator('.poc-canvas').count(),1);assert.equal(await page.locator('.bench-device').count(),1);assert.match(await page.locator('#cluster-description').innerText(),/Virtual proof of concept/);await capture(page,{path:'test-results/poc-'+width+'.png',fullPage:true});
  await page.locator('[data-phase="3"]').click();assert.equal(await page.locator('.port-cell.assigned').count(),8);
  await page.locator('[data-phase="4"]').click();assert.equal(await page.locator('.port-cell.assigned').count(),10);
  const wiring=page.locator('#cabling-view');assert.equal(await wiring.getAttribute('open'),null);
@@ -104,8 +106,8 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
    assert.equal(await page.locator('.panel.visual #rack-companions').count(),1);
   }
  }
- if(width===390||width===1440)await page.locator('#rack-layout').screenshot({path:'test-results/rack-phase-4-'+width+'.png'});
- if(width===390||width===1440){await wiring.screenshot({path:'test-results/wiring-'+width+'.png'});await page.locator('.external-infra').screenshot({path:'test-results/bench-'+width+'.png'});await page.locator('#notes').screenshot({path:'test-results/checklist-'+width+'.png'});}
+ if(width===390||width===1440)await capture(page.locator('#rack-layout'),{path:'test-results/rack-phase-4-'+width+'.png'});
+ if(width===390||width===1440){await capture(wiring,{path:'test-results/wiring-'+width+'.png'});await capture(page.locator('.external-infra'),{path:'test-results/bench-'+width+'.png'});await capture(page.locator('#notes'),{path:'test-results/checklist-'+width+'.png'});}
  await wiring.locator('summary').click();assert.equal(await wiring.getAttribute('open'),null);
  if(width===1440||width===390){await page.evaluate(()=>window.scrollTo(0,Math.min(900,document.documentElement.scrollHeight-innerHeight)));const before=await page.evaluate(()=>window.scrollY);await page.reload();await page.waitForFunction(()=>!document.documentElement.classList.contains('restoring-scroll')&&document.querySelector('#stage svg'));await page.waitForFunction(y=>Math.abs(window.scrollY-y)<8,before);assert.ok(Math.abs(await page.evaluate(()=>window.scrollY)-before)<8,'Reload restores position');}assert.deepEqual(errors,[],'Browser errors at '+width);await page.close();
  console.log('PASS '+width+' × '+height);
@@ -118,7 +120,7 @@ const wideStage=widePage.locator('#stage');
 for(const view of ['front','rear','side']){
  await widePage.locator('[data-view="'+view+'"]').click();
  await wideStage.locator('svg[aria-label^="'+view+' rack elevation"]').waitFor();
- const screenshot=await wideStage.screenshot({path:'test-results/rack-4k-'+view+'.png'});
+ const screenshot=await wideStage.screenshot(saveScreenshots?{path:'test-results/rack-4k-'+view+'.png'}:{});
  const margins=await widePage.evaluate(async encoded=>{
   const image=new Image();
   image.src='data:image/png;base64,'+encoded;
@@ -189,7 +191,10 @@ await ownerPage.getByRole('button',{name:'Reopen'}).click();
 await ownerPage.getByText('No completed notes.',{exact:true}).waitFor();
 await ownerPage.locator('#admin-notes-open').click();
 await ownerPage.getByText(noteText,{exact:true}).waitFor();
-await ownerPage.screenshot({path:'test-results/admin-notes.png'});
+await capture(ownerPage,{path:'test-results/admin-notes.png'});
 await ownerPage.close();
 console.log('PASS owner notes save, reload, complete and reopen');
+}catch(error){
+ if(browser){const pages=browser.contexts().flatMap(c=>c.pages());await Promise.allSettled(pages.map((page,i)=>page.screenshot({path:'test-results/failure-'+i+'.png',timeout:3000})));}
+ throw error;
 }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve))}

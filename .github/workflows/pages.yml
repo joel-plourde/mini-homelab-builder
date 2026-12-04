@@ -7,12 +7,13 @@ permissions:
   contents: read
   pages: write
   id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
@@ -31,17 +32,35 @@ jobs:
           node --check /tmp/minihomelab.mjs
       - name: Run model regression tests
         run: node --test tests/model.test.mjs
-      - name: Install browser test runner
+      - name: Install pinned Playwright package
+        timeout-minutes: 2
+        run: npm ci --no-audit --no-fund --prefer-offline --fetch-retries=1 --fetch-timeout=30000
+      - name: Select runner Chrome or install pinned Chromium
+        timeout-minutes: 2
         run: |
-          npm install --no-save --package-lock=false playwright@1.51.1
-          npx playwright install --with-deps chromium
+          for executable in google-chrome-stable google-chrome chromium; do
+            candidate=$(command -v "$executable") || continue
+            if node --input-type=module - "$candidate" <<'JS'
+          import {chromium} from 'playwright';
+          const browser = await chromium.launch({executablePath:process.argv[2],timeout:10000});
+          await browser.close();
+          JS
+            then
+              echo "CHROMIUM_PATH=$candidate" >> "$GITHUB_ENV"
+              "$candidate" --version
+              exit 0
+            fi
+          done
+          echo 'Runner Chrome unavailable; installing the Playwright-pinned headless shell.'
+          PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT=15000 timeout 75s npx --no-install playwright install chromium --only-shell
       - name: Review desktop and mobile layouts
+        timeout-minutes: 2
         run: node tests/browser-review.mjs
-      - name: Store browser review screenshots
-        if: always()
+      - name: Store browser failure screenshots
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: studio-browser-review
+          name: studio-browser-failures
           path: test-results/
           if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
@@ -50,10 +69,26 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    concurrency:
+      group: minihomelab-pages-deploy
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Publish only the current main revision
+        id: freshness
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_SHA" == "$latest" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo 'This build is no longer the tip of main; skipping deploy.'
+          fi
       - name: Deploy
+        if: steps.freshness.outputs.current == 'true'
         id: deployment
         uses: actions/deploy-pages@v4

@@ -441,6 +441,15 @@ main,header nav,.intro,.hero-copy,.hero-bottom,.workspace,.builder-top,.preview-
 .rack-companion figcaption{display:grid;gap:2px;margin-top:4px;font-size:10px;font-weight:650;line-height:1.25;color:#e1eaea;overflow-wrap:anywhere}
 .rack-companion figcaption small{font-weight:500;font-size:9px;color:#b2c4c5}
 .rack-port-guide,.rack-port-leader{pointer-events:none}
+@media(min-width:951px){
+ .rack-companions{justify-content:flex-start;gap:0;padding:10px 8px}
+ .rack-companions>h3{margin:0 3px 5px}
+ .rack-companion{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 4px;min-height:0}
+ .rack-companion img{height:clamp(102px,12vw,170px);object-position:center}
+ .rack-companion[data-rack-companion="ups"] img{height:clamp(92px,11vw,155px)}
+ .rack-companion:only-of-type{justify-content:flex-start;padding-top:clamp(16px,4vw,48px)}
+ .rack-companion:only-of-type img{height:clamp(122px,14vw,190px)}
+}
 /* Keep only numeric values centered; component labels still scan from the left. */
 .bom-panel .part input{width:min(36px,100%);justify-self:center;text-align:center;font-variant-numeric:tabular-nums}
 .bom-panel .part>strong,.bom-detail th:last-child,.bom-detail td:last-child{text-align:center}
@@ -723,9 +732,9 @@ function elevationPortGuide(plan,W,y,desktop=false){
  const roles=portGuideOrder.filter(role=>portAnchors.some(p=>p.role===role));
  if(!roles.length)return {art:'',height:0};
  const guideX=22,guideW=W-44,columns=2,columnW=guideW/columns,rows=Math.ceil(roles.length/columns),panelH=39+rows*42;
- const leftInset=desktop?136:0,leftX=-114,leftY=y-82-roles.length*33;
+ const leftInset=desktop?112:0,leftX=-94,leftY=52;
  let marks='',body=desktop
-   ?label(leftX,leftY,'ETHERNET PORT GUIDE',10.5,'#9bb2b4','font-weight="650" letter-spacing=".8"')
+   ?label(leftX,leftY,'ETHERNET PORT GUIDE',10,'#9bb2b4','font-weight="650" letter-spacing=".8"')
    :box(guideX,y,guideW,panelH,'#122022','#466265',8)+label(guideX+15,y+23,'ETHERNET PORT GUIDE',18,'#d3e2e3','font-weight="650" letter-spacing="1.1"')+label(W-guideX-12,y+23,'PLANNED LINKS',13,'#a2b7bb','text-anchor="end" letter-spacing=".45"');
  const badge=(x,y,t,color,r,size)=>dot(x,y,r,'#142021',color)+label(x,y+4,t,size,color,'text-anchor="middle" font-weight="750"');
  for(const [i,role] of roles.entries()){
@@ -733,11 +742,16 @@ function elevationPortGuide(plan,W,y,desktop=false){
   const target=switches[0]||nodes[0],color=wirePalette[role].color,code=String.fromCharCode(65+portGuideOrder.indexOf(role)),piny=target.y+10;
   const shortnames={wan:'RB5009 ether1',uplink:'RB5009 SFP+ 1'};
   const physical=switches.length===1?'CRS310 '+plan.ports[Number(target.key.slice(7))].id:switches.length>1?'CRS310 ether '+switches.map(p=>Number(p.key.slice(7))+1).join(' / '):patches.length?'Patch '+patches.map(p=>p.key.slice(6)).join(' / '):role==='node'?'Node rear Ethernet':shortnames[role]||'See Networking';
+  const compactPhysical=desktop&&switches.length>1
+   ?'CRS310 ether '+switches.map(p=>Number(p.key.slice(7))+1).reduce((out,n)=>{
+    const last=out.at(-1);if(last&&last[1]===n-1)last[1]=n;else out.push([n,n]);return out;
+   },[]).map(([lo,hi])=>lo===hi?lo:lo+'–'+hi).join('/')
+   :physical;
   marks+='<g class="rack-port-leader" data-port-callout="'+target.key+'" data-callout-role="'+role+'"><title>'+esc(portGuideLabels[role]+' · '+physical)+'</title>'+ln(target.x,target.y,target.x,piny-6,color,'stroke-width="1.7"')+dot(target.x,target.y,1.6,color)+badge(target.x,piny,code,color,6.6,11.5)+'</g>';
 
-  const x=desktop?leftX:guideX+15+(i%columns)*columnW,yy=desktop?leftY+21+i*33:y+55+Math.floor(i/columns)*42;
+  const x=desktop?leftX:guideX+15+(i%columns)*columnW,yy=desktop?leftY+17+i*26:y+55+Math.floor(i/columns)*42;
   body+='<g data-port-key="'+role+'">'+(desktop
-   ?'<g opacity=".82">'+badge(x+6,yy-1,code,color,6,9)+'</g>'+label(x+19,yy+3,portGuideLabels[role],13.5,'#ccd8d8','font-weight="550"')+label(x+19,yy+17,physical,11,'#a4b8b9')
+   ?'<g opacity=".82">'+badge(x+5,yy-1,code,color,5.4,8.5)+'</g>'+label(x+16,yy+2,portGuideLabels[role],12.5,'#ccd8d8','font-weight="550"')+label(x+16,yy+13,compactPhysical,10.5,'#a4b8b9')
    :badge(x+7,yy,code,color,8,12)+label(x+24,yy+4,portGuideLabels[role],19,color,'font-weight="650"')+label(x+24,yy+21,physical,16,'#b6caca'))+'</g>';
  }
  return {art:marks+'<g class="rack-port-guide" data-guide-position="'+(desktop?'left':'below')+'" aria-label="Ethernet port legend">'+body+'</g>',height:desktop?0:panelH+6,leftInset};

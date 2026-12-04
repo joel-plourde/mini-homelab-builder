@@ -101,7 +101,10 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
    if(desktop) assert.equal(await legend.locator(':scope > rect').count(),0);
    assert.ok(await legend.evaluate((el,atLeft)=>{
     const rack=el.ownerSVGElement.querySelector('.mount-hit'),l=el.getBoundingClientRect(),r=rack.getBoundingClientRect();
-    return atLeft?l.right+8<r.left:l.top>r.bottom;
+    if(!atLeft)return l.top>r.bottom;
+    const stage=el.ownerSVGElement.getBoundingClientRect();
+    const ruler=[...el.ownerSVGElement.querySelectorAll('text')].filter(t=>/^[0-9]+U$/.test(t.textContent)).map(t=>t.getBoundingClientRect().left);
+    return l.right+8<r.left&&l.right+5<Math.min(...ruler)&&l.top-stage.top<72&&l.height<Math.min(235,stage.height*.46);
    },desktop));
   }
   assert.ok(await diagram.locator('[data-port-callout]').evaluateAll(els=>els.every(el=>{
@@ -128,6 +131,12 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
    const stage=await page.locator('#stage').boundingBox(),rail=await beside.boundingBox();
    assert.ok(stage&&rail,'Rack companion artwork visible');
    if(width>610){assert.ok(rail.x>=stage.x+stage.width-1&&rail.x-stage.x-stage.width<=12);assert.ok(Math.abs(rail.y-stage.y)<2);}
+   if(width>=951){
+    const top=await beside.locator('h3').boundingBox(),cards=await beside.locator('.rack-companion').evaluateAll(els=>els.map(e=>{const b=e.getBoundingClientRect();return {top:b.top,bottom:b.bottom,height:b.height}}));
+    assert.ok(top.y-rail.y<20,'Rack companion heading starts at top');
+    assert.ok(cards[0].top-rail.y<35&&rail.y+rail.height-cards.at(-1).bottom<18,'Companion cards make use of the rail height');
+    if(phase===4)assert.ok(Math.abs(cards[0].height-cards[1].height)<2,'Both devices get balanced rail space');
+   }
    else{assert.ok(rail.y>=stage.y+stage.height-1&&rail.y-stage.y-stage.height<=12);assert.ok(Math.abs(rail.x-stage.x)<2);}
    assert.equal(await page.locator('.panel.visual #rack-companions').count(),1);
   }

@@ -166,6 +166,41 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
  }
  if(width===390||width===1440){await capture(wiring,{path:'test-results/wiring-'+width+'.png'});await capture(page.locator('.external-infra'),{path:'test-results/bench-'+width+'.png'});await capture(page.locator('#notes'),{path:'test-results/checklist-'+width+'.png'});}
  await wiring.locator('summary').click();assert.equal(await wiring.getAttribute('open'),null);
+ const bomEdit=page.locator('#bom-edit'),partQty=id=>page.locator('#parts [data-qty="'+id+'"]'),row=id=>page.locator('#parts .part').filter({has:page.locator('[data-qty="'+id+'"]')}),remove=id=>row(id).getByRole('button',{name:/toggle removal/i});
+ if(width>=951){
+  assert.equal(await bomEdit.isVisible(),true);
+  assert.equal(await page.locator('#parts [data-bom-remove]').count(),0);
+  assert.equal(await partQty('t1plus').getAttribute('type'),'text');
+  const columns=await page.locator('#parts details[open] .part').evaluateAll(rows=>rows.map(r=>{
+   const i=r.querySelector('input').getBoundingClientRect(),p=r.querySelector('strong').getBoundingClientRect();
+   return [i.x+i.width/2,p.x+p.width/2];
+  }));
+  assert.ok(columns.length>1&&columns.every(c=>c.every((x,i)=>Math.abs(x-columns[0][i])<=1)),'Desktop quantities and line totals form aligned numeric columns');
+  if(width===1440){
+   const networking=page.locator('#parts details[data-group="Network"]');await networking.evaluate(d=>d.open=true);
+   const qty=partQty('router'),switchQty=partQty('switch'),subtotal=page.locator('#bom-subtotal');
+   const totalBefore=await subtotal.innerText();
+   await qty.focus();await qty.press('ArrowUp');await qty.press('ArrowDown');assert.equal(await qty.inputValue(),'1');
+   await qty.fill('0');await qty.press('Enter');assert.equal(await qty.inputValue(),'1');assert.equal(await subtotal.innerText(),totalBefore);
+   await qty.fill('2');await qty.press('Enter');assert.equal(await qty.inputValue(),'2');assert.notEqual(await subtotal.innerText(),totalBefore);
+   const quickSubtotal=await subtotal.innerText();
+   await bomEdit.click();assert.ok(await page.locator('#bom-edit-tools').isVisible());
+   await qty.fill('4');await remove('switch').focus();await remove('switch').press('Space');assert.equal(await switchQty.inputValue(),'0');
+   assert.equal(await remove('switch').getAttribute('aria-pressed'),'true');assert.equal(await subtotal.innerText(),quickSubtotal);
+   if(saveScreenshots){await page.locator('#bom-edit-tools').evaluate(el=>window.scrollTo(0,window.scrollY+el.getBoundingClientRect().top-190));await page.screenshot({path:'test-results/bom-edit-1440.png'});}
+   await page.locator('#bom-cancel').click();assert.equal(await qty.inputValue(),'2');assert.equal(await switchQty.inputValue(),'1');assert.equal(await subtotal.innerText(),quickSubtotal);
+   await bomEdit.click();await qty.fill('100');await page.locator('#bom-apply').click();assert.equal(await qty.getAttribute('aria-invalid'),'true');assert.equal(await subtotal.innerText(),quickSubtotal);
+   await qty.fill('1');await remove('switch').click();await remove('switch').click();assert.equal(await switchQty.inputValue(),'1');
+   await remove('switch').click();await page.locator('#bom-apply').click();assert.equal(await qty.inputValue(),'1');assert.equal(await switchQty.count(),0);assert.notEqual(await subtotal.innerText(),quickSubtotal);
+   assert.equal(await page.locator('#stage [data-drag="switch-0"]').count(),0);assert.equal(await page.locator('#bom-edit-tools').isVisible(),false);
+   await page.locator('[data-phase="4"]').click();
+   assert.equal(await switchQty.inputValue(),'1','The preset itself was not changed');
+  }
+ }else{
+  assert.equal(await bomEdit.isVisible(),false);
+  assert.equal(await partQty('t1plus').getAttribute('type'),'number');
+  assert.equal(await page.locator('#parts [data-bom-remove]').count(),0);
+ }
  if(width===1440){
   await page.setViewportSize({width:390,height});
   await page.locator('.rack-port-guide[data-guide-position="below"]').waitFor();

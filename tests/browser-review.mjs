@@ -95,9 +95,15 @@ await page.locator('[data-finish="silver"] .finish-visual svg').click();assert.e
  page.on('dialog',d=>d.accept());await page.locator('[data-phase="1"]').click();assert.match(await page.locator('#phase-caption').innerText(),/no NAS or UPS/);assert.equal(await page.locator('.port-cell.assigned').count(),4);assert.equal(await page.locator('#parts details[data-group="Rack"]').getAttribute('open'),'');assert.doesNotMatch(await page.locator('#external-bench').innerHTML(),/1500 VA/);
  await page.locator('[data-phase="2"]').click();assert.doesNotMatch(await page.locator('#external-bench').innerHTML(),/1500 VA/);assert.equal(await page.locator('.port-cell.assigned').count(),5);
  await page.locator('[data-phase="-1"]').click();assert.match(await page.locator('#topology').innerText(),/Virtual lab/);assert.match(await page.locator('#topology').innerText(),/Router mode assumed/);assert.doesNotMatch(await page.locator('#topology').innerText(),/RB5009/);assert.equal(await page.locator('.poc-canvas').count(),1);assert.equal(await page.locator('.bench-device').count(),1);assert.match(await page.locator('#cluster-description').innerText(),/Virtual proof of concept/);await capture(page,{path:'test-results/poc-'+width+'.png',fullPage:true});
+ assert.match(await page.locator('#cabling-routes .wire-run[data-wire-role="wan"]').textContent(),/12 m · 1 ordered/);
+ assert.equal(await page.locator('#parts [data-qty="unifi12"]').inputValue(),'1');
  await page.locator('[data-phase="3"]').click();assert.equal(await page.locator('.port-cell.assigned').count(),8);
  await page.locator('[data-phase="4"]').click();assert.equal(await page.locator('.port-cell.assigned').count(),10);
  const wiring=page.locator('#cabling-view');assert.equal(await wiring.getAttribute('open'),null);
+ assert.match(await page.locator('#cabling-routes .wire-run[data-wire-role="uplink"]').textContent(),/S\+DA0001/);
+ assert.match(await page.locator('#cabling-routes .wire-run[data-wire-role="wan"]').textContent(),/Separate UniFi Premium.*planned/);
+ assert.doesNotMatch(await page.locator('#cabling-routes .wire-run[data-wire-role="wan"]').textContent(),/12 m/);
+ assert.match(await page.locator('#cabling-routes .wire-run[data-wire-role="desk"]').filter({hasText:'Mac Studio'}).textContent(),/Reuse the ordered 12 m/);
  await wiring.locator('summary').click();assert.ok(await page.locator('.wire-runs').isVisible());
  assert.equal(await page.locator('.wire-run').count(),11);
  assert.ok(await page.locator('.wire-run[data-wire-role="nas"]').isVisible());

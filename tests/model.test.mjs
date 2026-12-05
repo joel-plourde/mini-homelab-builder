@@ -88,6 +88,7 @@ test('phase wiring uses one role-color map and shows exact endpoint progression'
  a.setQty('patch',0);assert.doesNotMatch(a.el('cabling-routes').innerHTML,/Patch panel/);
 });
 
+test('one ordered 12 m Mac cable is reused, not funded twice; distinct leads and exact DAC stay planned',()=>{const a=fixture();for(const phase of [-1,1,2,3,4]){a.preset(phase);const routes=a.networkPlan().routes;const wan=routes.find(x=>x.role==='wan');assert.match(a.el('parts').innerHTML,/data-part="unifi12"[\s\S]*?value="1"[^>]*data-qty="unifi12"/);assert.match(a.el('parts').innerHTML,/No additional purchase planned/);if(phase===-1){assert.match(wan.media,/12 m · 1 ordered/);assert.equal(wan.via.at(-1).device,'Mac Studio');assert.equal(a.sum(),0);assert.match(a.el('notes').innerHTML,/Confirm delivery and link speed/);continue;}assert.match(wan.media,/Separate UniFi Premium.*planned/);assert.doesNotMatch(wan.media,/12 m|1 ordered/);assert.match(routes.find(x=>x.via.at(-1).device==='Mac Studio').media,/Reuse the ordered 12 m/);const dac=routes.find(x=>x.role==='uplink');assert.match(dac.media,/S\+DA0001.*1 m.*10 GbE target.*manufacturer-discontinued/);assert.deepEqual(dac.via.map(p=>p.key),['router-sfp1','switch-8']);assert.match(a.el('notes').innerHTML,/do not count it twice/);}const legacy={version:1,phaseSchema:2,phase:1,items:{t1plus:1,cables:2,dac:1}};assert.deepEqual(a.normalize(legacy).items,legacy.items);});
 test('main rack contains external artwork and phase-specific Ethernet leaders',()=>{
  const a=fixture();
  for(const p of [-1,1,2,3,4]){

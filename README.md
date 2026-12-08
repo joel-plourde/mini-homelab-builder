@@ -26,6 +26,10 @@ Port references: [RB5009 specifications](https://mikrotik.com/product/rb5009ug_s
 
 Kubernetes icon: [CNCF artwork](https://github.com/cncf/artwork/tree/main/projects/kubernetes).
 
+## Post-quantum cryptography
+
+PQC-first is an accepted architecture decision from the Mac Studio POC: hybrid ML-KEM key exchange, ML-DSA signatures where interoperable, documented classical compatibility exceptions, and no new RSA defaults. Expand **Post-quantum readiness** between the software stack and decision library for the dated upstream capability matrix. See [the decision, references and phased validation roadmap](docs/post-quantum-cryptography.md). These are planned capabilities, not a claim of deployed protection.
+
 ## Data
 
 Initial catalog and price estimates derive from a November 2026 planning reference. Dated Amazon.ca quotes are imported reference observations, not freshly verified listings. Missing quotes remain unpriced. Rack drawings are schematic, not millimetre-accurate. Compatibility checks are advisory.

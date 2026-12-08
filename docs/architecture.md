@@ -20,3 +20,7 @@ The presets progress from the standalone Mac Studio POC to the first physical no
 The owner link opens **Admin settings → Notes**. Each note is a separate row in `mhl_admin_notes`. New notes appear under Open. Mark done and Reopen move individual records between the two lists. The queue is shared across builds.
 
 For self-hosting, apply [the notes table schema](../supabase/schema/admin_notes.sql) and deploy [the API](../supabase/functions/minihomelab-api/index.ts). The owner capability is validated on every notes request. Owner actions are `notesList`, `noteAdd`, and `noteStatus`. Each addition uses a client-generated request ID so a retry can recover a successful save. An authorized review can read pending work with `select id, body, created_at from public.mhl_admin_notes where not done order by id`.
+
+## Platform security direction
+
+The reference homelab adopts a PQC-first, crypto-agile architecture. See [the accepted decision and readiness matrix](post-quantum-cryptography.md). The overview is informational and independent of saved builds; it does not change the cryptography of the GitHub Pages or Supabase service.
